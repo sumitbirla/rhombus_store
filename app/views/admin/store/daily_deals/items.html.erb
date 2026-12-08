@@ -1,25 +1,24 @@
 <h2>
-  <%= link_to '+ add more items', '#', class: 'btn btn-default add-more-items pull-right' %>
+  <button type="submit" form="deal-items-form" name="add_more_items" value="<%= @daily_deal.items.length + 2 %>" class="btn btn-outline-secondary float-end" formnovalidate>+ add more items</button>
   <%= @daily_deal.short_tag_line %></h2>
 
-<ul class="nav nav-tabs">
-  <li><%= link_to "Summary", edit_admin_store_daily_deal_path(@daily_deal) %></a></li>
-  <li><%= link_to "Pictures", pictures_admin_store_daily_deal_path(@daily_deal) %></a></li>
-  <li><%= link_to "Categories", categories_admin_store_daily_deal_path(@daily_deal) %></li>
-  <li><%= link_to "Coupons", coupons_admin_store_daily_deal_path(@daily_deal) %></li>
-  <li class="active"><a href="#">Deal Items</a></li>
-  <li><%= link_to "Locations", locations_admin_store_daily_deal_path(@daily_deal) %></li>
-  <li><%= link_to "External Coupons", external_coupons_admin_store_daily_deal_path(@daily_deal) %></li>
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><%= link_to "Summary", edit_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Pictures", pictures_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Categories", categories_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Coupons", coupons_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
+  <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Deal Items</a></li>
+  <li class="nav-item"><%= link_to "Locations", locations_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "External Coupons", external_coupons_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
 </ul>
 
 
-
-<%= simple_form_for @daily_deal, url: "/admin/store/daily_deals/#{@daily_deal.id}/items", method: :post, html: {class: 'form-inline'} do |f| %>
-  <input type="hidden" name="add_more_items" value=""/>
+<%= simple_form_for @daily_deal, url: "/admin/store/daily_deals/#{@daily_deal.id}/items", method: :post, html: { id: "deal-items-form" } do |f| %>
 
   <%= render 'admin/shared/error_messages', object: f.object %>
 
-  <table class="table table-condensed table-striped">
+  <table class="table table-sm table-striped" data-controller="store--item-lookup"
+         data-store--item-lookup-fields-value="<%= { product_id: '.product-id', affiliate_id: '.affiliate-id', affiliate_name: '.affiliate-name', variation: '.variation', description: '.item-desc', dealer_price: '.unit-price' }.to_json %>">
     <tr>
       <th style="width: 200px;">Item</th>
       <th>Description</th>
@@ -34,16 +33,16 @@
           <% unless item.product.nil? %>
             <%= item.item_number %>
           <% else %>
-            <%= text_field_tag :item_number, item.item_number, class: 'item-id' %>
+            <%= text_field_tag :item_number, item.item_number, class: 'item-id', data: { action: "change->store--item-lookup#lookup keydown.enter->store--item-lookup#enter" } %>
           <% end %>
         </td>
         <td>
           <span class="item-desc"><%= item.product.name_with_option unless item.product.nil? %></span>
-          <span class="light affiliate-name"> &nbsp; &nbsp; <%= item.affiliate unless item.affiliate.nil? %></span>
+          <span class="light affiliate-name ms-3"><%= item.affiliate unless item.affiliate.nil? %></span>
         </td>
         <td><%= itemf.input_field :unit_cost, class: 'unit-price' %></td>
         <td><%= itemf.input_field :quantity, class: 'qty' %></td>
-        <td><i class="fa fa-times"></i>
+        <td><a href="#" class="text-body-secondary" data-remove-row title="Remove"><i class="fa fa-times"></i></a>
           <%= itemf.hidden_field :_destroy, class: 'destroy' %>
           <%= itemf.hidden_field :product_id, class: 'product-id' %>
           <%= itemf.hidden_field :affiliate_id, class: 'affiliate-id' %>
@@ -61,59 +60,6 @@
 <%= content_for :title do %>
   Daily Deals: <%= @daily_deal.short_tag_line %>
 <% end %>
-
-<% content_for :head do %>
-  <style>
-      .form-inline .form-group {
-          margin: 10px 0;
-      }
-
-      .fa-times {
-          cursor: pointer;
-      }
-  </style>
-
-  <script>
-      $(document).ready(function () {
-
-          $(".fa-times").click(function () {
-              $(this).parent().parent().hide("slow");
-              $(this).siblings(".destroy").val("true");
-              return false;
-          });
-
-          $(".add-more-items").click(function () {
-              $("input[name='add_more_items']").val(<%= @daily_deal.items.length + 2 %>);
-              $("form.form-inline").submit();
-          });
-
-
-          $(".item-id").change(function () {
-              var item = $(this);
-
-              $.get('/admin/store/products/item_info?sku=' + $(this).val(), function (data) {
-
-                  item.parent().parent().find('.product-id').val(data.product_id);
-                  item.parent().parent().find('.affiliate-id').val(data.affiliate_id);
-                  item.parent().parent().find('.affiliate-name').html(data.affiliate_name || '');
-                  item.parent().parent().find('.variation').val(data.variation);
-                  item.parent().parent().find('.item-desc').html(data.description);
-                  item.parent().parent().find('.unit-price').val(data.dealer_price);
-
-                  if (data.status == 'ok') {
-                      item.parent().parent().find('.qty').focus();
-                  } else {
-                      item.parent().parent().find('.item-desc').val('ITEM NOT FOUND!');
-                      item.parent().parent().find('.item-id').select();
-                  }
-
-              });
-          });
-
-      });
-  </script>
-<% end %>
-
 
 <% content_for :title do %>
   Daily Deals: <%= @daily_deal.short_tag_line %>

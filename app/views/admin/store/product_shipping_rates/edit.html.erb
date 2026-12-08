@@ -8,12 +8,12 @@
   <%= f.input :code %>
   <%= f.input :destination_country_code %>
   <%= f.input :ship_method %>
-  <%= f.input :first_item, input_html: {class: 'span2'} %>
-  <%= f.input :second_item, input_html: {class: 'span2'} %>
-  <%= f.input :additional_items, input_html: {class: 'span2'} %>
+  <%= f.input :first_item %>
+  <%= f.input :second_item %>
+  <%= f.input :additional_items %>
 
   <hr>
-  <div class="form-actions">
+  <div>
     <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
   </div>
 

@@ -4,28 +4,28 @@ module OrderHelper
     css_class = css + ' '
 
     if order.status == 'shipped'
-      css_class += 'label-success'
+      css_class += 'text-bg-success'
     elsif ['refunded', 'cancelled', 'payment_pending'].include?(order.status)
-      css_class += 'label-warning'
+      css_class += 'text-bg-warning'
     elsif order.status == 'completed'
-      css_class += 'label-info'
+      css_class += 'text-bg-info'
     elsif order.status == 'backordered'
-      css_class += 'label-danger'
+      css_class += 'text-bg-danger'
     elsif order.status == 'error'
-      css_class += 'label-danger'
+      css_class += 'text-bg-danger'
     else
-      css_class += 'label-default'
+      css_class += 'text-bg-secondary'
     end
 
-    "<span class='label #{css_class}'>#{order.status}</span>".html_safe
+    "<span class='badge #{css_class}'>#{order.status}</span>".html_safe
   end
 
   def product_status(product)
     str = ""
     if product.active
-      str += "<span class='label label-success'>active</span> "
+      str += "<span class='badge text-bg-success'>active</span> "
     else
-      str += "<span class='label label-warning'>inactive</span> "
+      str += "<span class='badge text-bg-warning'>inactive</span> "
     end
     str += "<i class='fa fa-eye-slash'></i>" if product.hidden
     str.html_safe

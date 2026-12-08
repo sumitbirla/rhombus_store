@@ -1,25 +1,16 @@
 <h2><%= @label_sheet.name %></h2>
 <hr/>
 
-<style>
-    .span5 .control-label {
-        width: 100px;
-    }
-
-    .span5 .controls {
-        margin-left: 110px;
-    }
-</style>
-
+<div class="row">
 <div class="col-md-5">
   <h3>Sheet Summary</h3>
   <%= simple_form_for [:admin, :store, @label_sheet] do |f| %>
     <%= render 'admin/shared/error_messages', object: f.object %>
 
-    <%= f.input :name, input_html: {class: 'span10'} %>
-    <%= f.input :width, input_html: {class: 'span4'} %>
-    <%= f.input :height, input_html: {class: 'span4'} %>
-    <%= f.input :dpi, input_html: {class: 'span4'} %>
+    <%= f.input :name %>
+    <%= f.input :width %>
+    <%= f.input :height %>
+    <%= f.input :dpi %>
 
     <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
 
@@ -29,10 +20,10 @@
 <% unless @label_sheet.id.nil? %>
   <div class="col-md-6">
     <h3>
-      <%= link_to "new area", new_admin_store_label_area_path(label_sheet_id: @label_sheet.id), class: 'btn btn-sm btn-default pull-right' %>
+      <%= link_to "new area", new_admin_store_label_area_path(label_sheet_id: @label_sheet.id), class: 'btn btn-sm btn-outline-secondary float-end' %>
       Sheet Areas
     </h3>
-    <table class="table table-condensed table-striped">
+    <table class="table table-sm table-striped">
       <tr>
         <th>Name</th>
         <th>Origin</th>
@@ -55,12 +46,16 @@
     </table>
   </div>
 
-  <div class="row" style="clear: left; margin-left: 20px;">
+<% end %>
+</div>
+
+<% unless @label_sheet.id.nil? %>
+  <div class="mt-3">
     <hr/>
     <h3>Sheet Diagram</h3>
 
     <% scale = 50.0 %>
-    <canvas id="canvas" class="label-diagram" width="<%= (@label_sheet.width * scale).to_i %>" height="<%= (@label_sheet.height * scale).to_i %>">
+    <canvas id="canvas" class="label-diagram border bg-white mw-100" width="<%= (@label_sheet.width * scale).to_i %>" height="<%= (@label_sheet.height * scale).to_i %>">
 
     </canvas>
 
@@ -80,7 +75,7 @@
         context.fillStyle = "rgba(255,0,0,0.5)";
         context.fillRect(<%= left %>, <%= top %>, <%= width %>, <%= height %>);
         context.fillStyle = "rgb(0,0,0)";
-        context.fillText("<%= area.name %>", <%= left + width/2 %>, <%= top + height/2 %>);
+        context.fillText(<%= raw area.name.to_s.to_json %>, <%= left + width/2 %>, <%= top + height/2 %>);
 
         <% end %>
     </script>

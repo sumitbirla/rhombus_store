@@ -9,8 +9,8 @@
     <% end %>
     <th>Item</th>
     <th>Title</th>
-    <th class="text-right">Qty Sold</th>
-    <th class="text-right">Revenue</th>
+    <th class="text-end">Qty Sold</th>
+    <th class="text-end">Revenue</th>
   </tr>
   <% @data.each do |row| %>
     <tr>
@@ -19,8 +19,8 @@
       <% end %>
       <td><%= link_to row[2], admin_store_product_path(row[1]) %></td>
       <td><%= row[5] %></td>
-      <td class="text-right"><%= number_with_delimiter row[3] %></td>
-      <td class="text-right"><%= number_to_currency row[4] %></td>
+      <td class="text-end"><%= number_with_delimiter row[3] %></td>
+      <td class="text-end"><%= number_to_currency row[4] %></td>
     </tr>
   <% end %>
 </table>

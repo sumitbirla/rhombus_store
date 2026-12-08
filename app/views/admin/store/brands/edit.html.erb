@@ -1,6 +1,6 @@
 <h2>
   <% unless @brand.logo.blank? %>
-    <img src="<%= cdn_image_url @brand.logo, 150, 50, 0 %>" alt="logo" class="pull-right"/>
+    <img src="<%= cdn_image_url @brand.logo, 150, 50, 0 %>" alt="logo" class="float-end"/>
   <% end %>
   <%= @brand.name %>
 </h2>
@@ -11,7 +11,7 @@
   <%= render 'admin/shared/error_messages', object: f.object %>
 
   <%= f.input :name %>
-  <%= f.input :slug %>
+  <%= f.input :slug, input_html: { data: { slug_from: "#brand_name" } } %>
   <%= f.input :website %>
 
   <%= ckfinder_input(@brand, "logo") %>
@@ -20,23 +20,6 @@
   <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
 
 <% end %>
-
-
-<% content_for :head do %>
-  <script>
-      $(document).ready(function () {
-          $("#brand_name").blur(function () {
-              var url = $("#brand_slug").val();
-              if (url == '') {
-                  url = $("#brand_name").val().toLowerCase().replace('&', '').replace('/', '').replace(' ', '-').replace("'", '').replace(' ', '');
-                  $("#brand_slug").val(url);
-              }
-          });
-      });
-  </script>
-
-<% end %>
-
 
 
 <% content_for :title, @brand.name %>

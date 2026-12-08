@@ -13,7 +13,6 @@
 <hr>
 
 <%= simple_form_for [:admin, :inventory, @purchase_order] do |f| %>
-  <input type="hidden" name="add_more_items" value=""/>
 
   <%= render 'admin/shared/error_messages', object: f.object %>
 
@@ -29,15 +28,15 @@
 
     <div class="col-md-6">
       <%= f.input :ship_method %>
-      <div class="form-group string optional brand_website">
-        <label class="string optional control-label col-sm-3" for="shipping_address">Address</label>
+      <div class="row mb-3">
+        <label class="col-sm-3 col-form-label text-sm-end" for="sel-shipping-address">Address</label>
         <div class="col-sm-9">
-          <select id="sel-shipping-address">
+          <select id="sel-shipping-address" class="form-select" data-copy-to="#purchase_order_ship_to">
             <option value="">-- select warehouse --</option>
             <% CmsCache.location_list('warehouses').each do |loc| %>
               <option value="<%= loc.to_text %>"><%= loc.name %></option>
             <% end %>
-            <select>
+          </select>
         </div>
       </div>
       <%= f.input :ship_to, as: :text, input_html: {rows: 4} %>
@@ -46,14 +45,15 @@
   </div>
 
 
-
-  <div class="panel panel-info">
-    <div class="panel-heading">
-      <%= link_to '+ add more items', '#', class: 'add-more-items pull-right' %>
+  <div class="card mb-3 border-info-subtle card-info">
+    <div class="card-header">
+      <button type="submit" name="add_more_items" value="<%= @purchase_order.items.length %>" class="btn btn-link btn-sm p-0 float-end" formnovalidate>+ add more items</button>
       Items
     </div>
-    <div class="panel-body">
-      <table class="table">
+    <div class="card-body">
+      <table class="table" data-controller="store--item-lookup"
+             data-store--item-lookup-affiliate-field-value="#purchase_order_supplier_id"
+             data-store--item-lookup-fields-value="<%= { description: '.item-desc', price: '.unit-price', moc: '.qty', sku: '.supplier-sku' }.to_json %>">
         <tr>
           <th style="width: 80px;">My SKU</th>
           <th style="width: 80px;">Supplier SKU</th>
@@ -65,12 +65,12 @@
         <%= f.fields_for :items do |itemf| %>
           <% item = @purchase_order.items[itemf.index] %>
           <tr>
-            <td><%= itemf.input_field :sku, class: 'item-id' %></td>
+            <td><%= itemf.input_field :sku, class: 'item-id', data: { action: "change->store--item-lookup#lookup keydown.enter->store--item-lookup#enter" } %></td>
             <td><%= itemf.input_field :supplier_code, class: 'supplier-sku' %></td>
             <td><%= itemf.input_field :description, style: 'width: 100%', class: 'item-desc' %></td>
             <td><%= itemf.input_field :unit_price, class: 'unit-price text-center' %></td>
             <td><%= itemf.input_field :quantity, class: 'qty text-center' %></td>
-            <td><i class="fa fa-times"></i>
+            <td><a href="#" class="text-body-secondary" data-remove-row title="Remove"><i class="fa fa-times"></i></a>
               <%= itemf.hidden_field :_destroy, class: 'destroy' %>
             </td>
           </tr>
@@ -82,7 +82,6 @@
   <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
 
 <% end %>
-
 
 
 <%= content_for :title do %>
@@ -102,50 +101,3 @@
 <% end %>
 
 
-<% content_for :head do %>
-  <script>
-      $(document).ready(function () {
-
-          $('#sel-shipping-address').change(function () {
-              $('#purchase_order_ship_to').val($(this).val());
-          });
-
-          $(".fa-times").click(function () {
-              $(this).parent().parent().hide("slow");
-              $(this).siblings(".destroy").val("true");
-              return false;
-          });
-
-          $(".add-more-items").click(function () {
-              $("input[name='add_more_items']").val(<%= @purchase_order.items.length %>);
-              $("form.form-horizontal").submit();
-          });
-
-          $(".item-id").change(function () {
-              var item = $(this);
-              if (item.val() == '')
-                  return;
-
-              $.get('/admin/store/products/item_info', {
-                  'sku': $(this).val(),
-                  'affiliate_id': $("#purchase_order_supplier_id").val()
-              }, function (data) {
-
-                  item.parent().parent().find('.item-desc').val(data.description);
-                  item.parent().parent().find('.unit-price').val(data.price);
-                  item.parent().parent().find('.qty').val(data.moc);
-                  item.parent().parent().find('.supplier-sku').val(data.sku);
-
-                  if (data.status == 'ok') {
-                      item.parent().parent().find('.qty').focus();
-                  } else {
-                      item.parent().parent().find('.item-desc').val('ITEM NOT FOUND!');
-                      item.parent().parent().find('.item-id').select();
-                  }
-
-              });
-          });
-
-      });
-  </script>
-<% end %>

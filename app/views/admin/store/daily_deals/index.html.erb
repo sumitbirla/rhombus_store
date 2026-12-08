@@ -1,9 +1,9 @@
 <h2>
-  <div class="pull-right">
-    <%= link_to new_admin_store_daily_deal_path, class: 'btn btn-sm btn-default' do %>
+  <div class="float-end">
+    <%= link_to new_admin_store_daily_deal_path, class: 'btn btn-sm btn-outline-secondary' do %>
       <i class="fa fa-plus"></i> New deal
     <% end %>
-    <%= link_to admin_system_categories_path(type: :daily_deal), class: 'btn btn-sm btn-default' do %>
+    <%= link_to admin_system_categories_path(type: :daily_deal), class: 'btn btn-sm btn-outline-secondary' do %>
       <i class="fa fa-list-ul"></i> Setup categories
     <% end %>
   </div>
@@ -11,7 +11,7 @@
 </h2>
 
 <%= will_paginate @daily_deals %>
-<table class="table table-striped table-condensed">
+<table class="table table-striped table-sm">
   <tr>
     <th>ID</th>
     <th>Start time</t>

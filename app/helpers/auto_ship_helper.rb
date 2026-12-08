@@ -2,13 +2,13 @@ module AutoShipHelper
 
   def auto_ship_status(asi)
 
-    css = "label-danger"
+    css = "text-bg-danger"
 
     if asi.status == 'active'
-      css = 'label-success'
+      css = 'text-bg-success'
     end
 
-    "<span class='label #{css}'>#{asi.status}</span>".html_safe
+    "<span class='badge #{css}'>#{asi.status}</span>".html_safe
   end
 
 end

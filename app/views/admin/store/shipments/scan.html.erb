@@ -1,4 +1,4 @@
-<%= link_to admin_store_shipment_path(@shipment), class: "btn btn-default pull-right" do %>
+<%= link_to admin_store_shipment_path(@shipment), class: "btn btn-outline-secondary float-end" do %>
   <i class="fa fa-mail-reply"></i> Return to shipment
 <% end %>
 <h2>
@@ -7,7 +7,7 @@
 <div>
   <b>Created: </b> <%= time_ago_in_words(@shipment.created_at) %> ago
   &nbsp;
-  <span class="label <%= 'label-warning' if @shipment.status == 'pending' %>  <%= 'label-success' if @shipment.status == 'shipped' %>"><%= @shipment.status %></span>
+  <%= shipment_status(@shipment) %>
 </div>
 
 
@@ -15,7 +15,7 @@
 
 <div class="row">
   <div class="col-md-9">
-    <table class="table table-striped table-condensed table-bordered">
+    <table class="table table-striped table-sm table-bordered">
       <tr>
         <th>Item</th>
         <th>Description</th>
@@ -41,7 +41,7 @@
   <div class="col-md-3">
     <form method="post">
       <%= token_tag %>
-      <textarea id="upc-list" name="upc_list" rows="20"><%= params["upc_list"] %></textarea><br>
+      <textarea id="upc-list" name="upc_list" rows="20" class="form-control font-monospace" data-autofocus><%= params["upc_list"] %></textarea><br>
       <button class="btn btn-primary">Crosscheck</button>
       <form>
   </div>
@@ -51,17 +51,6 @@
 <% content_for :title do %>
   Shipment <%= @shipment.order_id %>-<%= @shipment.sequence %>
 <% end %>
-
-<% content_for :head do %>
-  <script>
-      $(document).ready(function () {
-
-          $("#upc-list").focus();
-
-      });
-  </script>
-<% end %>
-
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">eCommerce</a></li>

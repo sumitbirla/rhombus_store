@@ -6,11 +6,11 @@
 
   <%= f.input :label_sheet_id, as: :hidden %>
 
-  <%= f.input :name, input_html: {class: 'span5'} %>
-  <%= f.input :top, input_html: {class: 'span2'} %>
-  <%= f.input :left, input_html: {class: 'span2'} %>
-  <%= f.input :width, input_html: {class: 'span2'} %>
-  <%= f.input :height, input_html: {class: 'span2'} %>
+  <%= f.input :name %>
+  <%= f.input :top %>
+  <%= f.input :left %>
+  <%= f.input :width %>
+  <%= f.input :height %>
 
   <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
 

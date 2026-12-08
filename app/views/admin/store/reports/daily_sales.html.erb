@@ -1,7 +1,15 @@
 <h2><i class="fa fa-chart-line"></i> Daily Sales</h2>
 <hr>
 <%= render 'admin/shared/report_filter' %>
-<div id="graph"></div>
+<% chart_rows = @data.sort_by { |row| row[0].to_datetime } %>
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="sales-chart" data-controller="sales-chart" data-sales-chart-style-value="lines"
+         data-sales-chart-labels-value="<%= chart_rows.map { |row| row[0].strftime('%b %-d') }.to_json %>"
+         data-sales-chart-orders-value="<%= chart_rows.map { |row| row[1].to_i }.to_json %>"
+         data-sales-chart-revenue-value="<%= chart_rows.map { |row| row[2].to_f.round(2) }.to_json %>"></div>
+  </div>
+</div>
 
 <%
   qty_total = 0
@@ -34,58 +42,6 @@
 
 
 <% content_for :title, "Daily Sales" %>
-
-<% content_for :head do %>
-  <script src="<%= cdn_url "/rhombus/sb-admin-2/js/plugins/flot/jquery.flot.min.js" %>"></script>
-  <script src="<%= cdn_url "/rhombus/sb-admin-2/js/plugins/flot/jquery.flot.time.min.js" %>"></script>
-  <script>
-
-      var orders = [
-          <% @data.each do |row| %>
-          [<%= row[0].to_datetime.to_f * 1000 %>, <%= row[1] %>],
-          <% end %>
-      ];
-
-      var revenue = [
-          <% @data.each do |row| %>
-          [<%= row[0].to_datetime.to_f * 1000 %>, <%= row[2] %>],
-          <% end %>
-      ];
-
-      function dollarFormatter(v, axis) {
-          return "$" + v.toFixed(axis.tickDecimals);
-      }
-
-      $(document).ready(function () {
-
-          $.plot("#graph", [
-              {data: orders, label: "Orders", lines: {show: true, fill: true}, points: {show: false}},
-              {data: revenue, label: "Revenue $", yaxis: 2, lines: {show: true, fill: true}, points: {show: false}}
-          ], {
-              xaxes: [{mode: "time"}],
-              yaxes: [{
-                  alignTicksWithAxis: 1,
-                  position: "right"
-              }, {tickFormatter: dollarFormatter}],
-              legend: {position: "nw"}
-          });
-      });
-  </script>
-  <style>
-      #graph {
-          width: 100%;
-          height: 300px;
-          box-sizing: border-box;
-          padding: 20px 15px 15px 15px;
-          margin: 15px auto 30px auto;
-          border: 1px solid #ddd;
-          background: #fff;
-          background: linear-gradient(#f6f6f6 0, #fff 50px);
-          box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
-      }
-  </style>
-<% end %>
-
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">eCommerce</a></li>

@@ -1,14 +1,14 @@
 <h2><%= @daily_deal.short_tag_line %></h2>
 
 
-<ul class="nav nav-tabs">
-  <li><%= link_to "Summary", edit_admin_store_daily_deal_path(@daily_deal) %></a></li>
-  <li><%= link_to "Pictures", pictures_admin_store_daily_deal_path(@daily_deal) %></a></li>
-  <li class="active"><a href="#">Categories</a></li>
-  <li><%= link_to "Coupons", coupons_admin_store_daily_deal_path(@daily_deal) %></li>
-  <li><%= link_to "Deal Items", items_admin_store_daily_deal_path(@daily_deal) %></li>
-  <li><%= link_to "Locations", locations_admin_store_daily_deal_path(@daily_deal) %></li>
-  <li><%= link_to "External Coupons", external_coupons_admin_store_daily_deal_path(@daily_deal) %></li>
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><%= link_to "Summary", edit_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Pictures", pictures_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
+  <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Categories</a></li>
+  <li class="nav-item"><%= link_to "Coupons", coupons_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Deal Items", items_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Locations", locations_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "External Coupons", external_coupons_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
 </ul>
 
 <br/>
@@ -34,7 +34,7 @@
       </li>
     <% end %>
   </ul>
-  <div class="form-actions">
+  <div>
     <button class="btn btn-primary">Update</button>
   </div>
 </form>

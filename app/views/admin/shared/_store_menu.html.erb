@@ -9,7 +9,7 @@
   <li class="<%= 'active' if request.original_url.include? 'admin/store' %>">
     <a href="#"><i class="fa fa-shopping-cart fa-fw"></i> eCommerce
       <% if max > 0 %>
-        &nbsp; &nbsp; <span class="badge"><%= max %></span>
+        &nbsp; &nbsp; <span class="badge text-bg-secondary"><%= max %></span>
       <% end %>
       <span class="fa arrow"></span>
     </a>
@@ -40,7 +40,7 @@
           <%= link_to admin_store_orders_path(status: :awaiting_shipment) do %>
             Orders
             <% if new_orders > 0 %>
-              <span class="badge pull-right"><%= new_orders %></span>
+              <span class="badge float-end"><%= new_orders %></span>
             <% end %>
           <% end %>
         </li>
@@ -62,7 +62,7 @@
           <%= link_to admin_store_shipments_path(status: "ready_to_ship") do %>
             Shipments
             <% if new_shipments > 0 %>
-              <span class="badge pull-right"><%= new_shipments %></span>
+              <span class="badge float-end"><%= new_shipments %></span>
             <% end %>
           <% end %>
         </li>
@@ -87,7 +87,7 @@
   <li class="<%= 'active' if request.original_url.include? 'admin/inventory' %>">
     <a href="#"><i class="fa fa-list fa-fw"></i> Inventory
       <% if new_pos > 0 %>
-        &nbsp; &nbsp; <span class="badge"><%= new_pos %></span>
+        &nbsp; &nbsp; <span class="badge text-bg-secondary"><%= new_pos %></span>
       <% end %>
       <span class="fa arrow"></span></a>
     <ul class="nav nav-second-level">
@@ -100,7 +100,7 @@
           <%= link_to admin_inventory_purchase_orders_path(status: :released) do %>
             Purchase Orders
             <% if new_pos > 0 %>
-              <span class="badge pull-right"><%= new_pos %></span>
+              <span class="badge float-end"><%= new_pos %></span>
             <% end %>
           <% end %>
         </li>

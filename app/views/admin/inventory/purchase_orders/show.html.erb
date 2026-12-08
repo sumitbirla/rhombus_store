@@ -1,6 +1,6 @@
-<div class="pull-right">
-  <%= link_to "print", admin_inventory_purchase_orders_print_batch_path, class: "print-link btn btn-sm btn-default print-link", "print-format" => "pdf" %>
-  <%= link_to edit_admin_inventory_purchase_order_path(@purchase_order), class: "btn btn-sm btn-default" do %>
+<div class="float-end">
+  <%= link_to "print", admin_inventory_purchase_orders_print_batch_path, class: "print-link btn btn-sm btn-outline-secondary print-link", "print-format" => "pdf" %>
+  <%= link_to edit_admin_inventory_purchase_order_path(@purchase_order), class: "btn btn-sm btn-outline-secondary" do %>
     <i class="fa fa-edit"></i> edit
   <% end %>
 </div>
@@ -13,7 +13,7 @@
 
 <div class="row" style="margin-left: 0;">
   <div class="col-md-6">
-    <table class="table table-bordered table-condensed summary">
+    <table class="table table-bordered table-sm summary">
       <%= obj_property(@purchase_order, :supplier) { |x| link_to(x.name, admin_system_affiliate_path(x)) } %>
       <%= obj_property @purchase_order, :issue_date %>
       <%= obj_property @purchase_order, :due_date %>
@@ -23,7 +23,7 @@
   </div>
 
   <div class="col-md-6">
-    <table class="table table-bordered table-condensed summary">
+    <table class="table table-bordered table-sm summary">
       <%= obj_property @purchase_order, :total_amount %>
       <%= obj_property @purchase_order, :amount_owed %>
       <%= obj_property(@purchase_order, :ship_to) { |x| x.gsub("\n", "<br>") } %>
@@ -31,17 +31,17 @@
   </div>
 </div>
 
-<%= link_to "Receiving Worksheet", new_admin_inventory_inventory_transaction_path(purchase_order_id: @purchase_order.id), class: 'btn btn-sm btn-default pull-right' %></a>
+<%= link_to "Receiving Worksheet", new_admin_inventory_inventory_transaction_path(purchase_order_id: @purchase_order.id), class: 'btn btn-sm btn-outline-secondary float-end' %></a>
 <h4>Items:</h4>
-<table class="table table-striped table-condensed">
+<table class="table table-striped table-sm">
   <tr>
     <th>SKU</th>
     <th>Description</th>
     <th class="text-center">Supplier Code</th>
-    <th class="text-right">Qty Ordered</th>
-    <th class="text-right">Unit Price $</th>
-    <th class="text-right">Received</th>
-    <th class="text-right">Subtotal</th>
+    <th class="text-end">Qty Ordered</th>
+    <th class="text-end">Unit Price $</th>
+    <th class="text-end">Received</th>
+    <th class="text-end">Subtotal</th>
     <th class="text-center">Status</th>
   </tr>
   <% @purchase_order.items.each do |item|
@@ -57,10 +57,10 @@
       </td>
       <td><%= item.description %></td>
       <td class="text-center"><%= item.supplier_code %></td>
-      <td class="text-right"><%= number_with_delimiter(item.quantity) %></td>
-      <td class="text-right"><%= number_to_currency(item.unit_price, precision: 2, strip_insignificant_zeros: false) %></td>
-      <td class="text-right"><%= number_with_delimiter(item.quantity_received) %></td>
-      <td class="text-right"><%= number_to_currency(item.quantity * item.unit_price) %></td>
+      <td class="text-end"><%= number_with_delimiter(item.quantity) %></td>
+      <td class="text-end"><%= number_to_currency(item.unit_price, precision: 2, strip_insignificant_zeros: false) %></td>
+      <td class="text-end"><%= number_with_delimiter(item.quantity_received) %></td>
+      <td class="text-end"><%= number_to_currency(item.quantity * item.unit_price) %></td>
       <td class="text-center"><%= item.status.presence || '-' %></td>
     </tr>
   <% end %>
@@ -70,7 +70,7 @@
 
 <% if @purchase_order.status == 'new' %>
 
-  <%= link_to set_status_admin_inventory_purchase_order_path(@purchase_order, status: :released), class: "btn btn-large btn-success" do %>
+  <%= link_to set_status_admin_inventory_purchase_order_path(@purchase_order, status: :released), class: "btn btn-lg btn-success" do %>
     <i class="fa fa-check"></i> Approve purchase order
   <% end %>
 
@@ -109,16 +109,3 @@
 <% end %>
 
 
-<% content_for :head do %>
-  <script>
-      $(document).ready(function () {
-
-          $("input[name='sku']").focus();
-
-          $('#sel-shipping-address').change(function () {
-              $('#purchase_order_ship_to').val($(this).val());
-          });
-
-      });
-  </script>
-<% end %>

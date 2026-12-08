@@ -26,7 +26,7 @@
     <%= f.input :vertical_alignment, collection: [:top, :middle, :bottom] %>
     <%= f.input :max_chars %>
 
-    <div class="form-actions">
+    <div>
       <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
     </div>
 
@@ -37,7 +37,7 @@
 
 <div class="col-md-6">
   <% if @label_element.product.pictures.length > 0 %>
-    <img class="img-responsive" src="<%= cdn_image_url @label_element.product.pictures[0], 600, 600, 0 %>"/>
+    <img class="img-fluid" src="<%= cdn_image_url @label_element.product.pictures[0], 600, 600, 0 %>"/>
   <% end %>
 </div>
 

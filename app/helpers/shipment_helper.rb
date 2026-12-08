@@ -2,15 +2,15 @@ module ShipmentHelper
 
   def shipment_status(shipment)
 
-    css = "label-warning"
+    css = "text-bg-warning"
 
     if shipment.status == 'shipped'
-      css = 'label-success'
+      css = 'text-bg-success'
     elsif shipment.status == 'void'
-      css = 'label-danger'
+      css = 'text-bg-danger'
     end
 
-    "<span class='label #{css}'>#{shipment.status}</span>".html_safe
+    "<span class='badge #{css}'>#{shipment.status}</span>".html_safe
   end
 
   def carrier_image(carrier)

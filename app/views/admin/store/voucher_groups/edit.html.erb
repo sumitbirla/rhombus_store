@@ -1,7 +1,7 @@
 <h2><%= @voucher_group.name %></h2>
 <hr/>
 
-<%= simple_form_for [:admin, :store, @voucher_group], html: {class: 'form-horizontal col-md-6'}, wrapper: :horizontal_form do |f| %>
+<%= simple_form_for [:admin, :store, @voucher_group], html: {class: 'col-md-6'} do |f| %>
 
   <%= render 'admin/shared/error_messages', object: f.object %>
 

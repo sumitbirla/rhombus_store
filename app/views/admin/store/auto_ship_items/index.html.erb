@@ -1,8 +1,10 @@
-<div class="pull-right">
+<div class="float-end">
   <% unless params[:q] %>
-    <%= select_tag(:status, options_for_select(AutoShipItem.distinct(:status).pluck(:status), @selected_status)) %> &nbsp;
+    <%= form_tag admin_store_auto_ship_items_path, method: :get, class: "d-inline-block me-2", enforce_utf8: false, data: { autosubmit: true } do %>
+      <%= select_tag(:status, options_for_select(AutoShipItem.distinct(:status).pluck(:status), @selected_status), class: "form-select form-select-sm w-auto", "aria-label": "Status") %>
+    <% end %>
   <% end %>
-  <%= link_to new_admin_store_auto_ship_item_path, class: 'btn btn-sm btn-default' do %>
+  <%= link_to new_admin_store_auto_ship_item_path, class: 'btn btn-sm btn-outline-secondary' do %>
     <i class="fa fa-plus"></i> New autoship item
   <% end %>
 </div>
@@ -11,7 +13,7 @@
 <hr>
 
 <%= will_paginate @auto_ship_items %>
-<table class="table table-striped table-condensed table-sortable footable">
+<table class="table table-striped table-sm table-sortable footable">
   <tr>
     <th data-breakpoints="xs"><%= sortable "store_auto_ship_items.id", "ID" %></th>
     <th><%= sortable "core_users.name", "User" %></th>
@@ -33,18 +35,6 @@
 <% content_for :title do %>
   Autoship Items
 <% end %>
-
-
-<% content_for :head do %>
-  <script>
-      $(document).ready(function () {
-          $("#status").change(function () {
-              window.location = "/admin/store/auto_ship_items?status=" + $(this).val();
-          });
-      });
-  </script>
-<% end %>
-
 
 
 <% content_for :breadcrumbs do %>

@@ -47,16 +47,16 @@
   printers = Printer.where(preferred_format: ['epl2', 'zpl', 'pdf'])
 %>
 
-<%= link_to edit_admin_store_shipment_path(@shipment), class: "btn btn-sm btn-default pull-right" do %>
+<%= link_to edit_admin_store_shipment_path(@shipment), class: "btn btn-sm btn-outline-secondary float-end" do %>
   <i class="fa fa-edit"></i> &nbsp;Modify Shipment
 <% end %>
 <h2>
   Shipment #<%= @shipment %>
-  <span class="label <%= 'label-warning' if @shipment.status == 'pending' %>  <%= 'label-success' if @shipment.status == 'shipped' %>"><%= @shipment.status %></span>
+  <%= shipment_status(@shipment) %>
 </h2>
 <hr/>
 
-<div class="row" style="margin-left: 0;">
+<div class="row">
 
   <div class="col-md-7">
 
@@ -65,14 +65,19 @@
       <%= hidden_field_tag :ship_cheapest, false %>
       <%= f.input :packaging_type, collection: packaging_types, label: 'Packaging' %>
 
-      <div class="form-group string optional shipment_dimensions" style="<%= 'display: none' unless @shipment.packaging_type == 'YOUR PACKAGING' %>">
-        <label class="string optional control-label col-sm-3" for="shipment_dimensions">Size (in.)</label>
-        <div class="dimensions col-sm-9">
-          <%= f.input_field :package_length %> &nbsp;x&nbsp;
-          <%= f.input_field :package_width %> &nbsp;x&nbsp;
-          <%= f.input_field :package_height %> &nbsp; &nbsp; &nbsp; &nbsp;
-
-          <b>Weight</b>: <%= f.input_field :package_weight %> lb.
+      <div class="row mb-3" data-show-when="#shipment_packaging_type" data-show-value="YOUR PACKAGING">
+        <label class="col-sm-3 col-form-label text-sm-end" for="shipment_package_length">Size (in.)</label>
+        <div class="col-sm-9">
+          <div class="input-group" style="max-width: 34rem;">
+            <%= f.input_field :package_length, class: "form-control text-center", "aria-label": "Length" %>
+            <span class="input-group-text">&times;</span>
+            <%= f.input_field :package_width, class: "form-control text-center", "aria-label": "Width" %>
+            <span class="input-group-text">&times;</span>
+            <%= f.input_field :package_height, class: "form-control text-center", "aria-label": "Height" %>
+            <span class="input-group-text ms-3 rounded-start">Weight</span>
+            <%= f.input_field :package_weight, class: "form-control text-center", "aria-label": "Weight" %>
+            <span class="input-group-text">lb.</span>
+          </div>
         </div>
       </div>
 
@@ -83,20 +88,20 @@
          unless aff.nil?
            acct = aff.get_property("Shipping Account")
            unless acct.blank? %>
-          <div class="form-group string optional shipment_dimensions" style="<%= 'display: none' unless @shipment.packaging_type == 'YOUR PACKAGING' %>">
-            <label class="string optional control-label col-sm-3" for="shipment_dimensions">3P Billing:</label>
-            <div class="col-sm-9">
-              <%= f.input_field :third_party_billing %>
+          <div class="row mb-3" data-show-when="#shipment_packaging_type" data-show-value="YOUR PACKAGING">
+            <label class="col-sm-3 col-form-label text-sm-end" for="shipment_third_party_billing">3P Billing:</label>
+            <div class="col-sm-9 col-form-label">
+              <%= f.input_field :third_party_billing, class: "form-check-input me-1" %>
               <%= link_to aff.name, admin_system_affiliate_path(aff) %> <%= aff.get_property("Shipping Account").split(":").join(" / ") %>
             </div>
           </div>
         <% end %>
       <% end %>
 
-      <div class="form-group string optional shipment_dimensions" style="<%= 'display: none' unless @shipment.packaging_type == 'YOUR PACKAGING' %>">
-        <label class="string optional control-label col-sm-3" for="shipment_dimensions">Label printer</label>
+      <div class="row mb-3" data-show-when="#shipment_packaging_type" data-show-value="YOUR PACKAGING">
+        <label class="col-sm-3 col-form-label text-sm-end" for="printer_id">Label printer</label>
         <div class="col-sm-9">
-          <%= select_tag(:printer_id, options_from_collection_for_select(printers, :id, :name, @default_printer_id), prompt: "- do not print -") %>
+          <%= select_tag(:printer_id, options_from_collection_for_select(printers, :id, :name, @default_printer_id), prompt: "- do not print -", class: "form-select w-auto", data: { copy_to: "input[name='printer_id']" }) %>
         </div>
       </div>
 
@@ -108,7 +113,7 @@
             Using <u><%= Cache.setting(@shipment.order.domain_id, :system, "Website Name") %></u> shipping account(s)
           <% end %>
 
-          <%= link_to "undo", admin_store_easy_post_path(shipment_id: @shipment.id), class: "pull-right" %>
+          <%= link_to "undo", admin_store_easy_post_path(shipment_id: @shipment.id), class: "float-end" %>
           <%= f.hidden_field :affiliate_shipping_account %>
 
         <% elsif @shipment.affiliate_shipping_available? %>
@@ -130,9 +135,7 @@
         unless msg.blank?
       %>
         <script>
-            $(document).ready(function () {
-                alert("<%= msg %>");
-            });
+            window.addEventListener("load", () => alert(<%= raw msg.to_json %>))
         </script>
         <div class="alert alert-danger">
           <b>Warning:</b> <%= msg %>
@@ -144,20 +147,20 @@
       <%= button_tag :class => "btn btn-success", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} do %>
         <i class="fas fa-search-dollar"></i> &nbsp; Get rates
       <% end %>
-      <%= button_tag :class => "btn btn-primary btn-cheapest", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} do %>
+      <%= button_tag :class => "btn btn-primary", data: {set_field: "#ship_cheapest=true", disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} do %>
         <i class="fa fa-truck"></i> &nbsp; Ship cheapest
       <% end %>
 
-      <span class="label label-warning pull-right"><%= @ep_shipment[:mode] unless @ep_shipment.nil? %></span>
+      <span class="badge text-bg-warning float-end"><%= @ep_shipment[:mode] unless @ep_shipment.nil? %></span>
     <% end %>
   </div>
 
 
   <div class="col-md-5">
 
-    <div class="panel panel-primary">
-      <div class="panel-heading"><%= @shipment.ship_from_company %> <i class="fa fa-arrow-right"></i></div>
-      <div class="panel-body">
+    <div class="card mb-3 border-primary-subtle card-primary">
+      <div class="card-header"><%= @shipment.ship_from_company %> <i class="fa fa-arrow-right"></i></div>
+      <div class="card-body">
         <%= @shipment.ship_from_street1 %><br/>
         <%= raw @shipment.ship_from_street2 + '<br/>' unless @shipment.ship_from_street2.blank? %>
         <%= @shipment.ship_from_city %>, <%= @shipment.ship_from_state %> <%= @shipment.ship_from_zip %> <br/>
@@ -165,9 +168,9 @@
       </div>
     </div>
 
-    <div class="panel panel-primary">
-      <div class="panel-heading"><i class="fa fa-arrow-right"></i> <%= @shipment.recipient_name %></div>
-      <div class="panel-body">
+    <div class="card mb-3 border-primary-subtle card-primary">
+      <div class="card-header"><i class="fa fa-arrow-right"></i> <%= @shipment.recipient_name %></div>
+      <div class="card-body">
         <%= raw @shipment.recipient_company + '<br/>' unless @shipment.recipient_company.blank? %>
         <%= @shipment.recipient_street1 %><br/>
         <%= raw @shipment.recipient_street2 + '<br/>' unless @shipment.recipient_street2.blank? %>
@@ -200,13 +203,13 @@
     <div class="col-md-6">
       <% grp.each do |carrier| %>
 
-        <table class="rates table table-bordered table-condensed">
+        <table class="rates table table-bordered table-sm">
           <caption><%= carrier_image carrier %>  </caption>
           <tr>
             <th>Service</th>
             <th class="text-center">Est. Days</th>
             <th class="text-center">Date</th>
-            <th class="text-right">Rate</th>
+            <th class="text-end">Rate</th>
             <th></th>
           </tr>
           <% @ep_shipment[:rates].select { |x| x[:carrier] == carrier }.each do |rate| %>
@@ -225,15 +228,15 @@
                   <span class='light'> - unknown - </span>
                 <% end %>
               </td>
-              <td class="text-right"><%= number_to_currency(rate[:rate]) %></td>
-              <td class="text-right">
+              <td class="text-end"><%= number_to_currency(rate[:rate]) %></td>
+              <td class="text-end">
                 <%= form_tag admin_store_easy_post_buy_path do %>
                   <%= hidden_field_tag :shipment_id, @shipment.id %>
                   <%= hidden_field_tag :rate_id, rate[:id] %>
                   <%= hidden_field_tag :ep_shipment_id, @ep_shipment[:id] %>
                   <%= hidden_field_tag :printer_id, @default_printer_id %>
                   <%= hidden_field_tag :affiliate_shipping_account, @shipment.affiliate_shipping_account %>
-                  <%= button_tag "buy", class: 'btn btn-xs btn-primary', "data-disable-with" => "<i class='fa fa-spinner fa-spin'></i> buying ..." %>
+                  <%= button_tag "buy", class: 'btn btn-sm btn-primary', "data-disable-with" => "<i class='fa fa-spinner fa-spin'></i> buying ..." %>
                 <% end %>
               </td>
             </tr>
@@ -253,23 +256,7 @@
 
 <% content_for :head do %>
   <style>
-      .dimensions .numeric {
-          width: 45px;
-          text-align: center;
-      }
-
-      .add-on {
-          background-color: #dfeaef;
-          color: #666;
-          text-shadow: none;
-          font-weight: normal;
-          display: inline-block;
-          width: 120px;
-          margin-bottom: 4px;
-      }
-
       th {
-          background-color: #eee;
           font-size: 9pt;
       }
 
@@ -286,43 +273,10 @@
           margin-bottom: 40px;
       }
 
-      table.rates td:first-child {
-      }
-
-      .table > tbody > tr > td,
-      .table > tbody > tr > th,
-      .table > tfoot > tr > td,
-      .table > tfoot > tr > th,
-      .table > thead > tr > td,
-      .table > thead > tr > th {
+      .table > :not(caption) > * > * {
           vertical-align: middle;
       }
   </style>
-  <script>
-      $(document).ready(function () {
-
-          $("#master-search").val("shp ");
-
-          $('#shipment_packaging_type').change(function () {
-              if ($(this).val() == 'YOUR PACKAGING') {
-                  //$('.shipment_package_weight').show();
-                  $('.shipment_dimensions').show();
-              } else {
-                  //$('.shipment_package_weight').hide();
-                  $('.shipment_dimensions').hide();
-              }
-          });
-
-          $(".btn-cheapest").click(function () {
-              $("#ship_cheapest").val("true");
-          });
-
-          $("select#printer_id").change(function () {
-              $("input[name='printer_id']").val($(this).val());
-          });
-
-      });
-  </script>
 <% end %>
 
 
@@ -333,3 +287,5 @@
   <li class="active">Fedex</li>
 <% end %>
 
+
+<% content_for :search_prefix, "shp " %>

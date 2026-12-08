@@ -8,15 +8,15 @@
   </div>
 <% end %>
 
-<ul class="nav nav-tabs">
-  <li><%= link_to "Summary", edit_admin_store_product_path(@product) %></li>
-  <li class="active"><a href="#">Pictures</a></li>
-  <li><%= link_to "Categories", categories_admin_store_product_path(@product) %></li>
-  <li><%= link_to "Coupons", coupons_admin_store_product_path(@product) %></li>
-  <li><%= link_to "Extra Properties", extra_properties_admin_store_product_path(@product) %></li>
-  <li><%= link_to "Label Elements", label_elements_admin_store_product_path(@product) %></li>
-  <li><%= link_to "Shipping Rates", shipping_rates_admin_store_product_path(@product) %></li>
-  <li><%= link_to "Catalogs", catalogs_admin_store_product_path(@product) %></li>
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><%= link_to "Summary", edit_admin_store_product_path(@product), class: "nav-link" %></li>
+  <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Pictures</a></li>
+  <li class="nav-item"><%= link_to "Categories", categories_admin_store_product_path(@product), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Coupons", coupons_admin_store_product_path(@product), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Extra Properties", extra_properties_admin_store_product_path(@product), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Label Elements", label_elements_admin_store_product_path(@product), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Shipping Rates", shipping_rates_admin_store_product_path(@product), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Catalogs", catalogs_admin_store_product_path(@product), class: "nav-link" %></li>
 </ul>
 
 <br>

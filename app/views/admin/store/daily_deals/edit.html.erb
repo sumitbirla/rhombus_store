@@ -1,21 +1,21 @@
 <h2><%= @daily_deal.short_tag_line %></h2>
 
 <% unless @daily_deal.id.nil? %>
-  <ul class="nav nav-tabs" style="margin-bottom: 20px;">
-    <li class="active"><a href="#">Summary</a></li>
-    <li><%= link_to "Pictures", pictures_admin_store_daily_deal_path(@daily_deal) %></a></li>
-    <li><%= link_to "Categories", categories_admin_store_daily_deal_path(@daily_deal) %></li>
-    <li><%= link_to "Coupons", coupons_admin_store_daily_deal_path(@daily_deal) %></li>
-    <li><%= link_to "Deal Items", items_admin_store_daily_deal_path(@daily_deal) %></li>
-    <li><%= link_to "Locations", locations_admin_store_daily_deal_path(@daily_deal) %></li>
-    <li><%= link_to "External Coupons", external_coupons_admin_store_daily_deal_path(@daily_deal) %></li>
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Summary</a></li>
+    <li class="nav-item"><%= link_to "Pictures", pictures_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
+    <li class="nav-item"><%= link_to "Categories", categories_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
+    <li class="nav-item"><%= link_to "Coupons", coupons_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
+    <li class="nav-item"><%= link_to "Deal Items", items_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
+    <li class="nav-item"><%= link_to "Locations", locations_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
+    <li class="nav-item"><%= link_to "External Coupons", external_coupons_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
   </ul>
 <% end %>
 
 
 <%= render 'admin/shared/error_messages', object: @daily_deal %>
 
-<%= simple_form_for [:admin, :store, @daily_deal], html: {class: 'form-horizontal'}, wrapper: :horizontal_form do |f| %>
+<%= simple_form_for [:admin, :store, @daily_deal] do |f| %>
   <%= f.input :facebook_posts, as: :hidden %>
   <%= f.input :facebook_clicks, as: :hidden %>
 
@@ -47,7 +47,7 @@
   <%= f.input :redemption_instructions, as: :text, input_html: {rows: 6} %>
   <%= f.input :order_specifications, as: :text, input_html: {rows: 6} %>
 
-  <div class="form-actions">
+  <div>
     <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
   </div>
 

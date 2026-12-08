@@ -3,7 +3,7 @@
         font-weight: bold;
     }
 </style>
-<form action="" method="get" class="pull-right">
+<form action="" method="get" class="float-end">
   Date range: &nbsp;
   <input type="text" class="date-field" name="start_date" value="<%= @start_date %>" style="width: 120px;"/> &nbsp;
   to &nbsp;
@@ -16,7 +16,7 @@
 <h4><i class="far fa-clock"></i> <%= Date.parse(@start_date).strftime("%d-%^b-%Y") %> &nbsp; &rarr; &nbsp;
   <%= Date.parse(@end_date).strftime("%d-%^b-%Y") %></h4>
 
-<table class="table table-bordered table-responsive-sm table-hover table-condensed w-100 tablesorter" id="dropship-performance-table" >
+<table class="table table-bordered table-hover table-sm w-100" id="dropship-performance-table" data-sortable>
   <thead>
   <tr>
     <th>Affiliate</th>
@@ -43,11 +43,11 @@
   %>
   <tr>
     <td><%= aff.name %></td>
-    <td class="text-right"><%= number_with_delimiter(total_orders) %></td>
-    <td class="text-right"><%= number_with_delimiter(shipped_orders) %></td>
-    <td class="text-right"><%= number_with_delimiter(cancelled_orders) %></td>
-    <td class="text-right"><%= pluralize((tracking_delay_days.presence || 0).round, "day") %></td>
-    <td class="text-right"><%= number_to_currency(total_cogs) %></td>
+    <td class="text-end"><%= number_with_delimiter(total_orders) %></td>
+    <td class="text-end"><%= number_with_delimiter(shipped_orders) %></td>
+    <td class="text-end"><%= number_with_delimiter(cancelled_orders) %></td>
+    <td class="text-end"><%= pluralize((tracking_delay_days.presence || 0).round, "day") %></td>
+    <td class="text-end"><%= number_to_currency(total_cogs) %></td>
   </tr>
   <% end %>
   </tbody>
@@ -62,15 +62,3 @@
   <li class="active">Dropshipper Performance</li>
 <% end %>
 
-<% content_for :head do %>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery.tablesorter/2.31.3/css/theme.default.min.css" integrity="sha512-wghhOJkjQX0Lh3NSWvNKeZ0ZpNn+SPVXX1Qyc9OCaogADktxrBiBdKGDoqVUOyhStvMBmJQ8ZdMHiR3wuEq8+w==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tablesorter/2.31.3/js/jquery.tablesorter.min.js" integrity="sha512-qzgd5cYSZcosqpzpn7zF2ZId8f/8CHmFKZ8j7mU4OUXTNRd5g+ZHBPsgKEwoqxCtdQvExE5LprwwPAgoicguNg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-
-  <script>
-      $(document).ready(function () {
-          $("#dropship-performance-table").tablesorter({
-              theme : 'default'
-          });
-      });
-  </script>
-<% end %>

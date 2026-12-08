@@ -1,22 +1,22 @@
 <style>
-    .summary .label {
+    .summary .badge {
         font-weight: normal;
         margin-right: 6px;
     }
 
-    .panel-body table {
+    .card-body table {
         margin-bottom: 0;
     }
 </style>
 
 <% stock = InventoryItem.where(sku: @product.sku).sum(:quantity) %>
-<div class="pull-right">
+<div class="float-end">
   <% if @product.template %>
     <%= link_to "apply template", template_admin_store_product_path(@product), class: "btn btn-sm btn-danger" %>
   <% end %>
-  <%= link_to "orders", admin_store_orders_path(status: :shipped, product_id: @product.id), class: "btn btn-sm btn-default" %>
-  <%= link_to "clone", clone_admin_store_product_path(@product), class: "btn btn-sm btn-default" %>
-  <%= link_to "edit", edit_admin_store_product_path(@product), class: "btn btn-sm btn-default" %>
+  <%= link_to "orders", admin_store_orders_path(status: :shipped, product_id: @product.id), class: "btn btn-sm btn-outline-secondary" %>
+  <%= link_to "clone", clone_admin_store_product_path(@product), class: "btn btn-sm btn-outline-secondary" %>
+  <%= link_to "edit", edit_admin_store_product_path(@product), class: "btn btn-sm btn-outline-secondary" %>
 </div>
 <h2><i class="fa fa-tags"></i>&nbsp; <%= @product.item_number %></h2>
 <h4><%= @product.full_name %></h4>
@@ -33,7 +33,7 @@
 <div class="row">
   <div class="col-md-8">
 
-    <table class="table table-condensed table-bordered summary">
+    <table class="table table-sm table-bordered summary">
 
       <%= obj_property(@product, :brand) { |x| link_to x.name, admin_store_products_path(brand_id: x.id) } %>
       <%= obj_property @product, :group %>
@@ -41,18 +41,18 @@
       <tr>
         <td>Price</td>
         <td>
-          <span class="label label-default price">Web: $<%= @product.price %></span>
+          <span class="badge text-bg-secondary price">Web: $<%= @product.price %></span>
           <% unless @product.special_price.nil? %>
-            <span class="label label-default price">Promo: $<%= @product.special_price %></span>
+            <span class="badge text-bg-secondary price">Promo: $<%= @product.special_price %></span>
           <% end %>
           <% unless @product.retail_map.nil? %>
-            <span class="label label-default price">MAP: $<%= @product.retail_map %></span>
+            <span class="badge text-bg-secondary price">MAP: $<%= @product.retail_map %></span>
           <% end %>
           <% unless @product.reseller_price.nil? %>
-            <span class="label label-default price">Reseller: $<%= @product.reseller_price %></span>
+            <span class="badge text-bg-secondary price">Reseller: $<%= @product.reseller_price %></span>
           <% end %>
           <% unless @product.msrp.nil? %>
-            <span class="label label-default price">MSRP: $<%= @product.msrp %></span>
+            <span class="badge text-bg-secondary price">MSRP: $<%= @product.msrp %></span>
           <% end %>
         </td>
       </tr>
@@ -104,42 +104,42 @@
         <td>Flags</td>
         <td>
           <% if @product.active %>
-            <span class="label label-success">active</span>
+            <span class="badge text-bg-success">active</span>
           <% end %>
           <% if @product.hidden %>
-            <span class="label label-warning">hidden</span>
+            <span class="badge text-bg-warning">hidden</span>
           <% end %>
 
           <% if @product.free_shipping %>
-            <span class="label label-info">free shipping</span>
+            <span class="badge text-bg-info">free shipping</span>
           <% end %>
 
           <% if @product.tax_exempt %>
-            <span class="label label-info">tax exempt</span>
+            <span class="badge text-bg-info">tax exempt</span>
           <% end %>
 
           <% if @product.require_image_upload %>
-            <span class="label label-info">personalized</span>
+            <span class="badge text-bg-info">personalized</span>
           <% end %>
 
           <% if @product.auto_ship %>
-            <span class="label label-info">auto ship</span>
+            <span class="badge text-bg-info">auto ship</span>
           <% end %>
 
           <% if @product.featured %>
-            <span class="label label-info">featured</span>
+            <span class="badge text-bg-info">featured</span>
           <% end %>
 
           <% if @product.affiliate_only %>
-            <span class="label label-warning">affiliate</span>
+            <span class="badge text-bg-warning">affiliate</span>
           <% end %>
 
           <% if @product.template %>
-            <span class="label label-danger">template</span>
+            <span class="badge text-bg-danger">template</span>
           <% end %>
 
           <% if !@product.low_threshold.nil? && stock <= @product.low_threshold %>
-            <span class="label label-danger">low inventory</span>
+            <span class="badge text-bg-danger">low inventory</span>
           <% end %>
         </td>
       </tr>
@@ -154,7 +154,7 @@
 
     <% if @product.shipping_rates.length > 0 %>
       <h4>Shipping Rates:</h4>
-      <table class="table table-condensed table-bordered">
+      <table class="table table-sm table-bordered">
         <tr style="background-color: #f5f5f5">
           <th>Destination Country</th>
           <th>Ship Method</th>
@@ -178,7 +178,7 @@
 
     <% if @product.coupons.length > 0 %>
       <h4>Coupons</h4>
-      <table class="table table-condensed table-bordered">
+      <table class="table table-sm table-bordered">
         <tr style="background-color: #f5f5f5">
           <th>Code</th>
           <th class="text-center">Discount</th>
@@ -202,11 +202,11 @@
             <td class="text-center"><%= coupon.times_used %></td>
             <td class="text-center">
               <% if Time.now > coupon.start_time && Time.now < coupon.expire_time %>
-                <span class="label label-success">active</span>
+                <span class="badge text-bg-success">active</span>
               <% elsif Time.now > coupon.expire_time %>
-                <span class="label label-important">expired</span>
+                <span class="badge text-bg-secondary">expired</span>
               <% else %>
-                <span class="label label-warning">pending</span>
+                <span class="badge text-bg-warning">pending</span>
               <% end %>
             </td>
           </tr>
@@ -237,12 +237,12 @@
 
   <div class="col-md-4">
     <% if @product.pictures.length > 0 %>
-      <%= link_to pictures_admin_store_product_path(@product), class: "pull-right" do %>
+      <%= link_to pictures_admin_store_product_path(@product), class: "float-end" do %>
         <i class="fa fa-edit text-muted"></i>
       <% end %>
       <h4>Pictures</h4>
       <a href="<%= cdn_image_url @product.pictures[0], 800, 700, 0 %>" data-lightbox="image-1">
-        <img class="center-block" src="<%= cdn_image_url @product.pictures[0], 300, 300, 0 %>" title="<%= @product.pictures[0].caption %>"/>
+        <img class="d-block mx-auto" src="<%= cdn_image_url @product.pictures[0], 300, 300, 0 %>" title="<%= @product.pictures[0].caption %>"/>
       </a>
       <% if @product.pictures.length > 1 %>
         <br/>
@@ -257,16 +257,16 @@
 
 
     <% if @product.categories.length > 0 %>
-      <div class="panel panel-default">
-        <div class="panel-heading">
-          <h3 class="panel-title">
-            <%= link_to categories_admin_store_product_path(@product), class: "pull-right" do %>
+      <div class="card mb-3">
+        <div class="card-header">
+          <h3 class="card-title mb-0 fs-6">
+            <%= link_to categories_admin_store_product_path(@product), class: "float-end" do %>
               <i class="fa fa-edit text-muted"></i>
             <% end %>
             Categories
           </h3>
         </div>
-        <div class="panel-body">
+        <div class="card-body">
           <ul>
             <% @product.categories.each do |cat| %>
               <li><i class="fa fa-caret-right"></i> &nbsp; <%= cat.name %></li>
@@ -278,17 +278,17 @@
 
 
     <% if @product.catalogs.length > 0 %>
-      <div class="panel panel-default">
-        <div class="panel-heading">
-          <h3 class="panel-title">
-            <%= link_to catalogs_admin_store_product_path(@product), class: "pull-right" do %>
+      <div class="card mb-3">
+        <div class="card-header">
+          <h3 class="card-title mb-0 fs-6">
+            <%= link_to catalogs_admin_store_product_path(@product), class: "float-end" do %>
               <i class="fa fa-edit text-muted"></i>
             <% end %>
             Catalogs
           </h3>
         </div>
-        <div class="panel-body">
-          <table class="table table-condensed">
+        <div class="card-body">
+          <table class="table table-sm">
             <% @product.product_catalogs.each do |pc| %>
               <tr>
                 <td><%= pc.catalog.code %></td>
@@ -311,12 +311,12 @@
 
 
     <% unless @product.group.blank? %>
-      <div class="panel panel-default">
-        <div class="panel-heading">
-          <h3 class="panel-title">Products in group:</h3>
+      <div class="card mb-3">
+        <div class="card-header">
+          <h3 class="card-title mb-0 fs-6">Products in group:</h3>
         </div>
-        <div class="panel-body">
-          <table class="table table-condensed">
+        <div class="card-body">
+          <table class="table table-sm">
             <% @product.group_items.each do |p| %>
               <tr>
                 <td>
@@ -344,20 +344,20 @@
     %>
 
       <% if inv_items.length > 0 %>
-        <div class="panel panel-default">
-          <div class="panel-heading">
-            <h3 class="panel-title"><span class="pull-right light">Low: <%= @product.low_threshold %></span>Inventory
+        <div class="card mb-3">
+          <div class="card-header">
+            <h3 class="card-title mb-0 fs-6"><span class="float-end light">Low: <%= @product.low_threshold %></span>Inventory
             </h3>
           </div>
-          <div class="panel-body">
-            <table class="table table-condensed">
+          <div class="card-body">
+            <table class="table table-sm">
               <% inv_items.each do |i|
                 next if i.quantity == 0 %>
                 <tr>
                   <td><%= i.inventory_location %></td>
                   <td>lot# <%= i.lot %></td>
                   <td>exp: <%= i.formatted_expiration %></td>
-                  <td class="text-right"><%= number_with_delimiter(i.quantity) %></td>
+                  <td class="text-end"><%= number_with_delimiter(i.quantity) %></td>
                 </tr>
               <% end %>
             </table>
@@ -372,16 +372,16 @@
             .where("core_categories.slug = 'suppliers'")
             .where(product_id: @product) %>
       <% if ap_list.length > 0 %>
-        <div class="panel panel-default">
-          <div class="panel-heading">
-            <h3 class="panel-title">Suppliers</h3>
+        <div class="card mb-3">
+          <div class="card-header">
+            <h3 class="card-title mb-0 fs-6">Suppliers</h3>
           </div>
-          <div class="panel-body">
-            <table class="table table-condensed">
+          <div class="card-body">
+            <table class="table table-sm">
               <% ap_list.each do |ap| %>
                 <tr>
                   <td><%= link_to ap.affiliate.name, admin_system_affiliate_path(ap.affiliate, q: :products) %></td>
-                  <td class="text-right"><%= number_to_currency(ap.price) %></td>
+                  <td class="text-end"><%= number_to_currency(ap.price) %></td>
                 </tr>
               <% end %>
             </table>

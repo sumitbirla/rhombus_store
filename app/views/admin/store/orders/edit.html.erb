@@ -1,17 +1,18 @@
 <h2><i class="fa fa-shopping-cart"></i> &nbsp;Order #<%= @order.id %></h2>
 
-<%= simple_form_for [:admin, :store, @order] do |f| %>
-  <input type="hidden" name="add_more_items" value=""/>
+<%= simple_form_for [:admin, :store, @order], html: { data: { controller: "store--totals" } } do |f| %>
 
   <%= render 'admin/shared/error_messages', object: f.object %>
 
-  <div class="panel panel-info">
-    <div class="panel-heading">
-      <%= link_to '+ add more items', '#', class: 'add-more-items pull-right' %>
+  <div class="card mb-3 border-info-subtle card-info">
+    <div class="card-header">
+      <button type="submit" name="add_more_items" value="<%= @order.items.length %>" class="btn btn-link btn-sm p-0 float-end" formnovalidate>+ add more items</button>
       Items
     </div>
-    <div class="panel-body">
-      <table class="table">
+    <div class="card-body">
+      <table class="table" data-controller="store--item-lookup"
+             data-store--item-lookup-params-value="<%= { affiliate_id: @order.affiliate_id }.to_json %>"
+             data-store--item-lookup-fields-value="<%= { item_number: '.item-number', product_id: '.product-id', description: '.item-desc', price: '.unit-price', daily_deal_id: '.daily-deal-id', moc: '.qty' }.to_json %>">
         <tr>
           <th style="width: 200px;">Item</th>
           <th>Description</th>
@@ -23,12 +24,12 @@
         <%= f.fields_for :items do |itemf| %>
           <% item = @order.items[itemf.index] %>
           <tr>
-            <td><%= itemf.input_field :item_number, class: 'item-number' %></td>
+            <td><%= itemf.input_field :item_number, class: 'item-number', data: { action: "change->store--item-lookup#lookup keydown.enter->store--item-lookup#enter" } %></td>
             <td><%= itemf.input_field :item_description, style: 'width: 100%', class: 'item-desc' %></td>
             <td><%= itemf.input_field :unit_price, class: 'unit-price text-center' %></td>
             <td><%= itemf.input_field :quantity, class: 'qty text-center' %></td>
             <td><%= itemf.input_field :quantity_accepted, class: 'text-center' %></td>
-            <td><i class="fa fa-times"></i>
+            <td><a href="#" class="text-body-secondary" data-remove-row title="Remove"><i class="fa fa-times"></i></a>
               <%= itemf.hidden_field :_destroy, class: 'destroy' %>
               <%= itemf.hidden_field :product_id, class: 'product-id' %>
               <%= itemf.hidden_field :daily_deal_id, class: 'daily-deal-id' %>
@@ -40,11 +41,12 @@
   </div>
 
 
-  <div class="panel panel-info">
-    <div class="panel-heading">Shipping & Billing</div>
-    <div class="panel-body">
+  <div class="card mb-3 border-info-subtle card-info">
+    <div class="card-header">Shipping & Billing</div>
+    <div class="card-body">
+      <div class="row">
       <div class="col-md-6">
-        <h4>Shipping address: &nbsp; <a href="#" class="small light copy-address"> &raquo; copy to billing &raquo;</a>
+        <h4>Shipping address: &nbsp; <a href="#" class="small light" data-copy-fields="order_shipping_:order_billing_"> &raquo; copy to billing &raquo;</a>
         </h4>
         <%= f.input :shipping_name, label: 'Name' %>
         <%= f.input :shipping_company, label: 'Company' %>
@@ -66,13 +68,15 @@
         <%= f.input :billing_zip, label: 'Zip' %>
         <%= f.input :billing_country, label: 'Country' %>
       </div>
+      </div>
     </div>
   </div>
 
 
-  <div class="panel panel-info">
-    <div class="panel-heading">Order Information</div>
-    <div class="panel-body">
+  <div class="card mb-3 border-info-subtle card-info">
+    <div class="card-header">Order Information</div>
+    <div class="card-body">
+      <div class="row">
       <div class="col-md-6">
         <%= f.association :domain %>
         <%= f.input :status, as: :select, collection: Order.valid_statuses %>
@@ -96,23 +100,27 @@
         <%= f.input :tax_rate %>
         <%= f.input :tax_amount, label: "Tax" %>
         <%= f.input :shipping_cost, label: "Shipping" %>
-        <div class="form-group decimal optional order_total">
-          <label class="decimal optional col-sm-3 control-label" for="order_total">Total</label>
+        <div class="row mb-3 order_total">
+          <label class="col-sm-3 col-form-label text-sm-end" for="order_total">Total</label>
           <div class="col-sm-9">
-            <%= f.input_field :total %>  &laquo; <%= link_to "update", "#", class: 'update-total' %>
+            <div class="input-group">
+              <%= f.input_field :total, class: "form-control" %>
+              <a href="#" class="btn btn-outline-secondary" data-action="store--totals#order"><i class="fa fa-calculator"></i> update</a>
+            </div>
           </div>
         </div>
         <%= f.input :customer_note, as: :text, input_html: {rows: 3} %>
         <%= f.input :error_messages, as: :text, input_html: {rows: 3} %>
       </div>
+      </div>
     </div>
   </div>
 
-  <div class="panel panel-info">
-    <div class="panel-heading">
+  <div class="card mb-3 border-info-subtle card-info">
+    <div class="card-header">
       Extra Properties
     </div>
-    <div class="panel-body">
+    <div class="card-body">
       <table class="table">
         <tr>
           <th>Name</th>
@@ -124,7 +132,7 @@
           <tr>
             <td><%= ep.input_field :name, style: "width: 90%" %></td>
             <td><%= ep.input_field :value, style: "width: 90%" %></td>
-            <td><i class="fa fa-times"></i>
+            <td><a href="#" class="text-body-secondary" data-remove-row title="Remove"><i class="fa fa-times"></i></a>
               <%= ep.hidden_field :_destroy, class: 'destroy' %>
               <%= ep.hidden_field :extra_property_id, class: 'extra-property-id' %>
             </td>
@@ -134,9 +142,10 @@
     </div>
   </div>
 
-  <div class="panel panel-success">
-    <div class="panel-heading">Purchase Order</div>
-    <div class="panel-body">
+  <div class="card mb-3 border-success-subtle card-success">
+    <div class="card-header">Purchase Order</div>
+    <div class="card-body">
+      <div class="row">
       <div class="col-md-6">
         <%= f.input :submitted, as: "datetimepicker" %>
         <%= f.input :po, label: "Purchase Order?" %>
@@ -151,14 +160,15 @@
         <%= f.input :expected_delivery_date, as: "datepicker" %>
       </div>
 
+      </div>
     </div>
   </div>
 
 
-  <div class="form-actions">
+  <div>
     <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
     <% if @order.po %>
-      <input type="checkbox" name="update_price_list" value="1"/> Update price list
+      <label class="form-check form-check-inline ms-3"><input type="checkbox" name="update_price_list" value="1" class="form-check-input"/> Update price list</label>
     <% end %>
   </div>
 
@@ -168,102 +178,6 @@
 <%= content_for :title do %>
   Orders: <%= @order.id %>
 <% end %>
-
-<% content_for :head do %>
-  <style>
-      .form-inline .form-group {
-          margin: 10px 0;
-      }
-
-      .fa-times {
-          cursor: pointer;
-      }
-  </style>
-
-  <script>
-      $(document).ready(function () {
-
-          $(".fa-times").click(function () {
-              $(this).parent().parent().hide("slow");
-              $(this).siblings(".destroy").val("true");
-              return false;
-          });
-
-          $(".add-more-items").click(function () {
-              $("input[name='add_more_items']").val(<%= @order.items.length %>);
-              $("form.form-horizontal").submit();
-          });
-
-          $(".update-total").click(function (e) {
-
-              e.preventDefault();
-              var subtotal = 0.0;
-
-              // calculate subtotal first
-              $(".unit-price").each(function () {
-                  if ($(this).is(":visible")) {
-                      var unit_price = parseFloat($(this).val());
-                      var quantity = parseFloat($(this).parent().parent().find(".qty").val());
-
-                      if (!isNaN(unit_price) && !isNaN(quantity))
-                          subtotal += unit_price * quantity;
-                  }
-              });
-
-              var shipping_cost = parseFloat($("#order_shipping_cost").val());
-              var discount_amount = parseFloat($("#order_discount_amount").val());
-              var credit_applied = parseFloat($("#order_credit_applied").val());
-              var fb_discount = parseFloat($("#order_fb_discount").val());
-              var tax_rate = parseFloat($("#order_tax_rate").val());
-              var tax_amount = (subtotal - discount_amount - credit_applied) * tax_rate / 100.0;
-              var total = subtotal + shipping_cost + tax_amount - discount_amount - credit_applied - fb_discount;
-
-              $("#order_subtotal").val(subtotal);
-              $("#order_tax_amount").val(tax_amount.toFixed(2));
-              $("#order_total").val(total.toFixed(2));
-
-          });
-
-
-          $(".item-number").change(function () {
-              var item = $(this);
-
-              $.get('/admin/store/products/item_info?affiliate_id=<%= @order.affiliate_id%>&sku=' + $(this).val(), function (data) {
-
-                  item.parent().parent().find('.item-number').val(data.item_number);
-                  item.parent().parent().find('.product-id').val(data.product_id);
-                  item.parent().parent().find('.item-desc').val(data.description);
-                  item.parent().parent().find('.unit-price').val(data.price);
-                  item.parent().parent().find('.daily-deal-id').val(data.daily_deal_id);
-                  item.parent().parent().find('.qty').val(data.moc);
-
-                  if (data.status == 'ok') {
-                      item.parent().parent().find('.qty').focus();
-                  } else {
-                      item.parent().parent().find('.item-desc').val('ITEM NOT FOUND!');
-                      item.parent().parent().find('.item-id').select();
-                  }
-
-              });
-          });
-
-          $("a.copy-address").click(function () {
-              $("#order_billing_name").val($("#order_shipping_name").val());
-              $("#order_billing_company").val($("#order_shipping_company").val());
-              $("#order_billing_street1").val($("#order_shipping_street1").val());
-              $("#order_billing_street2").val($("#order_shipping_street2").val());
-              $("#order_billing_city").val($("#order_shipping_city").val());
-              $("#order_billing_state").val($("#order_shipping_state").val());
-              $("#order_billing_zip").val($("#order_shipping_zip").val());
-              $("#order_billing_country").val($("#order_shipping_country").val());
-          });
-
-      });
-  </script>
-<% end %>
-
-
-
 
 <% content_for :breadcrumbs do %>
   <% prefix = (@order.po ? "Purchase " : "") %>

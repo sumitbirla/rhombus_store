@@ -2,43 +2,31 @@
     .table tbody > tr.vert-align > td {
         vertical-align: middle;
     }
-
-    .extra-properties-trigger {
-        cursor: pointer;
-    }
 </style>
-<script>
-    $(document).ready(function () {
-        $(".extra-properties-trigger").click(function () {
-            $(this).siblings("table.extra-properties").toggle();
-        });
-    });
-</script>
 
-<div class="dropdown pull-right">
+<div class="dropdown float-end">
 
-  <a class="btn btn-default dropdown-toggle" data-toggle="dropdown" href="#">
-    <i class="icon-hand-right"></i> Select Action
-    <span class="caret"></span>
+  <a class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" href="#">
+    <i class="fa fa-hand-o-right"></i> Select Action
   </a>
   <ul class="dropdown-menu" role="menu">
     <li>
-      <%= link_to edit_admin_store_order_path(@order) do %>
+      <%= link_to edit_admin_store_order_path(@order), class: "dropdown-item" do %>
         <i class="fa fa-edit"></i> Edit
       <% end %>
     </li>
     <li>
-      <%= link_to admin_store_orders_print_receipts_path, class: "print-link", "print-format" => "pdf" do %>
+      <%= link_to admin_store_orders_print_receipts_path, class: "dropdown-item print-link", "print-format" => "pdf" do %>
         <i class="fa fa-print"></i> Print Sales Order
       <% end %>
     </li>
     <li>
-      <%= link_to clone_admin_store_order_path(@order) do %>
+      <%= link_to clone_admin_store_order_path(@order), class: "dropdown-item" do %>
         <i class="fa fa-copy"></i> Clone
       <% end %>
     </li>
     <li>
-      <%= link_to receipt_admin_store_order_path(@order), target: "_blank", class: 'hide' do %>
+      <%= link_to receipt_admin_store_order_path(@order), target: "_blank", class: 'dropdown-item d-none' do %>
         <i class="fa fa-dollar"></i> Add Payment
       <% end %>
     </li>
@@ -53,7 +41,7 @@
     <i class="fa fa-shopping-cart"></i>
   <% end %> &nbsp;Order #<%= @order.id %>
   <% if @order.auto_ship %>
-    <span class=" pull-right text-success" style="margin-right: 20px;"><i class="fa fa-refresh"></i> autoship</span>
+    <span class=" float-end text-success" style="margin-right: 20px;"><i class="fa fa-refresh"></i> autoship</span>
   <% end %>
 </h2>
 
@@ -86,7 +74,7 @@
     : <%= @order.external_order_name.presence || @order.external_order_id %> ]
   <% end %>
 
-  &nbsp; <%= order_status(@order, 'large') %> <%= "<i class='icon-gift'></i>".html_safe if @order.gift %>
+  &nbsp; <%= order_status(@order, 'large') %> <%= "<i class='fa fa-gift'></i>".html_safe if @order.gift %>
 </div>
 
 <%= tag_list @order %>
@@ -107,9 +95,9 @@
 <div class="row">
 
   <div class="col-md-4">
-    <div class="panel panel-info">
-      <div class="panel-heading">Shipping Information</div>
-      <div class="panel-body">
+    <div class="card mb-3 border-info-subtle card-info">
+      <div class="card-header">Shipping Information</div>
+      <div class="card-body">
         <% unless @order.shipping_name.blank? %>
           <%= raw @order.shipping_company + '<br/>' unless @order.shipping_company.blank? %>
           <%= @order.shipping_name %><br/>
@@ -126,9 +114,9 @@
 
 
   <div class="col-md-4">
-    <div class="panel panel-info">
-      <div class="panel-heading">Billing Information</div>
-      <div class="panel-body">
+    <div class="card mb-3 border-info-subtle card-info">
+      <div class="card-header">Billing Information</div>
+      <div class="card-body">
         <% unless @order.billing_street1.blank? %>
           <%= @order.billing_name %><br/>
           <%= raw @order.billing_company + '<br/>' unless @order.billing_company.blank? %>
@@ -145,9 +133,9 @@
 
 
   <div class="col-md-4">
-    <div class="panel panel-success">
-      <div class="panel-heading">Payment & Contact</div>
-      <div class="panel-body">
+    <div class="card mb-3 border-success-subtle card-success">
+      <div class="card-header">Payment & Contact</div>
+      <div class="card-body">
         <% if @order.payment_method == 'CREDIT_CARD' && !@order.cc_type.blank? %>
           <code>
             <%= @order.cc_type.upcase %>: &nbsp;<%= @order.cc_number %> -
@@ -165,7 +153,7 @@
           <%= mail_to @order.notify_email %>
         <% end %>
 
-        <table class="table table-condensed table-bordered light">
+        <table class="table table-sm table-bordered light">
           <% @order.extra_properties.each do |ep| %>
             <tr>
               <td nowrap><%= ep.name %></td>
@@ -180,23 +168,23 @@
 
 
 <h3>Items:</h3>
-<table class="table table-condensed table-bordered table-striped items">
+<table class="table table-sm table-bordered table-striped items">
   <tr>
     <th>Item:</th>
     <th>Description:</th>
-    <th class="text-right">Unit price:</th>
-    <th class="text-right">Quantity:</th>
-    <th class="text-right">Accepted:</th>
-    <th class="text-right">Subtotal:</th>
+    <th class="text-end">Unit price:</th>
+    <th class="text-end">Quantity:</th>
+    <th class="text-end">Accepted:</th>
+    <th class="text-end">Subtotal:</th>
   </tr>
   <% @order.items.each do |item| %>
     <tr class="vert-align">
       <td nowrap><%= item.item_number %></td>
       <td style="padding: 0"><%= render item %></td>
-      <td class="text-right"><%= number_to_currency(item.unit_price, precision: 4, strip_insignificant_zeros: true) %></td>
-      <td class="text-right"><%= number_with_delimiter(item.quantity) %></td>
-      <td class="text-right"><%= number_with_delimiter(item.quantity_accepted) %></td>
-      <td class="text-right"><%= number_to_currency(item.quantity * item.unit_price) %></td>
+      <td class="text-end"><%= number_to_currency(item.unit_price, precision: 4, strip_insignificant_zeros: true) %></td>
+      <td class="text-end"><%= number_with_delimiter(item.quantity) %></td>
+      <td class="text-end"><%= number_with_delimiter(item.quantity_accepted) %></td>
+      <td class="text-end"><%= number_to_currency(item.quantity * item.unit_price) %></td>
     </tr>
   <% end %>
   <tr>
@@ -245,7 +233,7 @@
 
 <% unless @order.customer_note.blank? %>
   <div style="margin-bottom: 20px;">
-    <i class="icon-comment-alt" style="font-size: 1.8em; float: left; margin-right: 10px;"></i>
+    <i class="fa fa-comment-o" style="font-size: 1.8em; float: left; margin-right: 10px;"></i>
     <b>Customer note: </b></br>
     <%= @order.customer_note %>
   </div>
@@ -260,13 +248,13 @@
         Payment.where(payable_type: "ShipmentItem", payable_id: @order.shipments.collect { |x| x.items.collect(&:id) }.flatten)
   %>
   <div class="col-md-6">
-    <div class="panel panel-success">
-      <div class="panel-heading">
-        <b class="pull-right">Balance: <%= number_to_currency(payments.sum(&:amount)) %></b>
+    <div class="card mb-3 border-success-subtle card-success">
+      <div class="card-header">
+        <b class="float-end">Balance: <%= number_to_currency(payments.sum(&:amount)) %></b>
         Payments
       </div>
-      <div class="panel-body">
-        <table class="table table-condensed">
+      <div class="card-body">
+        <table class="table table-sm">
           <% payments.each do |pmt| %>
             <tr>
               <td><%= link_to number_to_currency(pmt.amount, negative_format: "(%u%n)"), admin_billing_payment_path(pmt) %></td>
@@ -278,16 +266,16 @@
           <% end %>
         </table>
 
-        <%= link_to "New payment", new_admin_billing_payment_path(order_id: @order.id, redirect: request.original_fullpath), class: 'btn btn-sm btn-default' %>
+        <%= link_to "New payment", new_admin_billing_payment_path(order_id: @order.id, redirect: request.original_fullpath), class: 'btn btn-sm btn-outline-secondary' %>
       </div>
     </div>
   </div>
 
   <div class="col-md-6">
-    <div class="panel panel-info">
-      <div class="panel-heading"><%= @order.shipments.length == 0 ? 'Inventory Required' : 'Shipments' %></div>
-      <div class="panel-body">
-        <table class="table table-condensed">
+    <div class="card mb-3 border-info-subtle card-info">
+      <div class="card-header"><%= @order.shipments.length == 0 ? 'Inventory Required' : 'Shipments' %></div>
+      <div class="card-body">
+        <table class="table table-sm">
           <% @order.shipments.each do |shipment| %>
             <tr>
               <td><%= shipment.fulfiller.code %></td>
@@ -298,7 +286,7 @@
               </td>
               <td class="light"><%= systime shipment.created_at %></td>
               <td><%= shipment_status(shipment) %></td>
-              <td class="text-right">
+              <td class="text-end">
                 <%= link_to "x", {controller: 'shipments', action: "destroy", id: shipment.id},
                             method: :delete,
                             data: {confirm: "Are you sure you want to delete shipment #{shipment}?"} unless shipment.status == 'shipped' %>
@@ -309,7 +297,7 @@
 
 
         <% @order.fulfillers.each do |aff| %>
-          <%= link_to "Create #{aff.code} shipment", new_admin_store_shipment_path(order_id: @order.id, fulfiller_id: aff.id), class: 'btn btn-default btn-xs pull-right' %>
+          <%= link_to "Create #{aff.code} shipment", new_admin_store_shipment_path(order_id: @order.id, fulfiller_id: aff.id), class: 'btn btn-outline-secondary btn-sm float-end' %>
           <%
             next if @order.shipment_created?(aff.id)
             quantities = OrderItem.where(order_id: @order.id)
@@ -328,8 +316,8 @@
           %>
 
 
-          <table class="table table-condensed table-bordered light">
-            <caption class="text-left"><b><%= aff.name %></b></caption>
+          <table class="table table-sm table-bordered light">
+            <caption class="text-start"><b><%= aff.name %></b></caption>
             <% quantities.each do |sku, quantity_accepted|
               p = products.find { |x| x.item_number == sku }
               p = @order.items.find { |x| x.product.sku == sku }.product if p.nil?
@@ -337,8 +325,8 @@
               <tr class="<%= 'text-danger' if avl < quantity_accepted %>">
                 <td nowrap><%= sku %></td>
                 <td><%= p.name_with_option %></td>
-                <td class="text-right">req: <%= number_with_delimiter quantity_accepted %></td>
-                <td class="text-right">avl: <%= number_with_delimiter avl %></td>
+                <td class="text-end">req: <%= number_with_delimiter quantity_accepted %></td>
+                <td class="text-end">avl: <%= number_with_delimiter avl %></td>
               </tr>
             <% end %>
           </table>
@@ -353,7 +341,7 @@
 
 
 <h3>History</h3>
-<table class="table table-condensed">
+<table class="table table-sm">
   <tr>
     <th width="150">Timestamp</th>
     <th>User</th>

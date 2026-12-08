@@ -2,34 +2,33 @@
   web_url = Cache.setting(:system, "Website URL")
 %>
 
-<div class="dropdown pull-right">
-  <a class="btn btn-default dropdown-toggle" data-toggle="dropdown" href="#">
-    <i class="icon-hand-right"></i> Select Action
-    <span class="caret"></span>
+<div class="dropdown float-end">
+  <a class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" href="#">
+    <i class="fa fa-hand-o-right"></i> Select Action
   </a>
   <ul class="dropdown-menu" role="menu">
     <li>
-      <%= link_to deals_email_path(uuid: @daily_deal.uuid), target: "_new" do %>
+      <%= link_to deals_email_path(uuid: @daily_deal.uuid), target: "_new", class: "dropdown-item" do %>
         <i class="fa fa-envelope-o"></i> Email Preview
       <% end %>
     </li>
     <li>
-      <%= link_to new_admin_marketing_email_blast_path(daily_deal_id: @daily_deal.id) do %>
+      <%= link_to new_admin_marketing_email_blast_path(daily_deal_id: @daily_deal.id), class: "dropdown-item" do %>
         <i class="fa fa-send-o"></i> Email Blast
       <% end %>
     </li>
     <li>
-      <%= link_to edit_admin_store_daily_deal_path(@daily_deal) do %>
+      <%= link_to edit_admin_store_daily_deal_path(@daily_deal), class: "dropdown-item" do %>
         <i class="fa fa-edit"></i> Edit
       <% end %>
     </li>
     <li>
-      <%= link_to orders_admin_store_daily_deal_path(@daily_deal) do %>
+      <%= link_to orders_admin_store_daily_deal_path(@daily_deal), class: "dropdown-item" do %>
         <i class="fa fa-shopping-cart"></i> Orders
       <% end %>
     </li>
     <li>
-      <%= link_to new_admin_store_daily_deal_path(clone_id: @daily_deal) do %>
+      <%= link_to new_admin_store_daily_deal_path(clone_id: @daily_deal), class: "dropdown-item" do %>
         <i class="fa fa-plus"></i> Clone
       <% end %>
     </li>
@@ -45,27 +44,27 @@
 <div class="col-md-8" style="padding-left: 0;">
 
   <div class="col-md-4">
-    <div class="panel panel-success">
-      <div class="panel-heading">Value:</div>
-      <div class="panel-body deal-info">
+    <div class="card mb-3 border-success-subtle card-success">
+      <div class="card-header">Value:</div>
+      <div class="card-body deal-info">
         <%= number_to_currency(@daily_deal.original_price).sub(".00", "") %>
       </div>
     </div>
   </div>
 
   <div class="col-md-4">
-    <div class="panel panel-success">
-      <div class="panel-heading">Offer:</div>
-      <div class="panel-body deal-info">
+    <div class="card mb-3 border-success-subtle card-success">
+      <div class="card-header">Offer:</div>
+      <div class="card-body deal-info">
         <%= number_to_currency(@daily_deal.deal_price).sub(".00", "") %>
       </div>
     </div>
   </div>
 
   <div class="col-md-4">
-    <div class="panel panel-success">
-      <div class="panel-heading">Discount:</div>
-      <div class="panel-body deal-info">
+    <div class="card mb-3 border-success-subtle card-success">
+      <div class="card-header">Discount:</div>
+      <div class="card-body deal-info">
         <%= @daily_deal.discount_percent %>%
       </div>
     </div>
@@ -73,7 +72,7 @@
 
 
   <h4>Summary</h4>
-  <table class="table table-condensed table-bordered summary">
+  <table class="table table-sm table-bordered summary">
     <tr>
       <td>PermaLink</td>
       <td><i class="fa fa-globe"></i> <a tager="_new" href="<%= web_url %>/deals/<%= @daily_deal.slug %>"><%= web_url %>
@@ -95,7 +94,7 @@
 
   <% if @daily_deal.items.length > 0 %>
     <h4>Items &nbsp;<%= link_to 'edit', items_admin_store_daily_deal_path(@daily_deal), class: 'small' %></h4>
-    <table class="table table-condensed table-bordered">
+    <table class="table table-sm table-bordered">
       <tr>
         <th>SKU</th>
         <th>Description</th>
@@ -120,7 +119,7 @@
 
   <% if @daily_deal.coupons.length > 0 %>
     <h4>Coupons &nbsp;<%= link_to 'edit', coupons_admin_store_daily_deal_path(@daily_deal), class: 'small' %></h4>
-    <table class="table table-condensed">
+    <table class="table table-sm">
       <tr>
         <th>Code</th>
         <th>Discount</th>
@@ -144,11 +143,11 @@
           <td><%= coupon.times_used %></td>
           <td>
             <% if Time.now > coupon.start_time && Time.now < coupon.expire_time %>
-              <span class="label label-success">active</span>
+              <span class="badge text-bg-success">active</span>
             <% elsif Time.now > coupon.expire_time %>
-              <span class="label label-important">expired</span>
+              <span class="badge text-bg-secondary">expired</span>
             <% else %>
-              <span class="label label-warning">pending</span>
+              <span class="badge text-bg-warning">pending</span>
             <% end %>
           </td>
         </tr>
@@ -187,39 +186,39 @@
 <div class="col-md-3">
   <h4>Flags</h4>
   <% if @daily_deal.number_sold > @daily_deal.max_sales - 1 %>
-    <span class="label label-danger">sold out</span> &nbsp;
+    <span class="badge text-bg-danger">sold out</span> &nbsp;
   <% end %>
 
   <% if @daily_deal.start_time < DateTime.now && @daily_deal.end_time > DateTime.now %>
-    <span class="label label-success">active</span> &nbsp;
+    <span class="badge text-bg-success">active</span> &nbsp;
   <% elsif @daily_deal.end_time < DateTime.now %>
-    <span class="label label-warning">expired</span> &nbsp;
+    <span class="badge text-bg-warning">expired</span> &nbsp;
   <% else %>
-    <span class="label label-info">waiting</span> &nbsp;
+    <span class="badge text-bg-info">waiting</span> &nbsp;
   <% end %>
 
   <% if @daily_deal.featured %>
-    <span class="label label-warning">featured</span> &nbsp;
+    <span class="badge text-bg-warning">featured</span> &nbsp;
   <% end %>
 
   <% if @daily_deal.active %>
-    <span class="label label-success">approved</span> &nbsp;
+    <span class="badge text-bg-success">approved</span> &nbsp;
   <% end %>
 
   <% if @daily_deal.allow_photo_upload %>
-    <span class="label label-info">image upload</span> &nbsp;
+    <span class="badge text-bg-info">image upload</span> &nbsp;
   <% end %>
 
   <% if @daily_deal.countdown_mode %>
-    <span class="label label-info">countdown</span> &nbsp;
+    <span class="badge text-bg-info">countdown</span> &nbsp;
   <% end %>
 
   <% if @daily_deal.affiliate_remittance && @daily_deal.affiliate_remittance > 0.0 && @daily_deal.affiliate_paid == false %>
-    <span class="label label-warning">affiliate unpaid</span> &nbsp;
+    <span class="badge text-bg-warning">affiliate unpaid</span> &nbsp;
   <% end %>
   <hr/>
 
-  <h4>Pictures &nbsp;<%= link_to 'edit', pictures_admin_store_daily_deal_path(@daily_deal), class: 'small pull-right' %></h4>
+  <h4>Pictures &nbsp;<%= link_to 'edit', pictures_admin_store_daily_deal_path(@daily_deal), class: 'small float-end' %></h4>
   <% @daily_deal.pictures.each do |pic| %>
     <a href="<%= cdn_image_url pic, 700, 600, 0 %>" data-lightbox="image-1">
       <img src="<%= cdn_image_url pic, 60, 60, 2 %>" class="img-thumbnail" style="margin: 4px" title="<%= pic.caption %>"/>
@@ -227,7 +226,7 @@
   <% end %>
   <hr/>
 
-  <h4>Categories &nbsp;<%= link_to 'edit', categories_admin_store_daily_deal_path(@daily_deal), class: 'small pull-right' %></h4>
+  <h4>Categories &nbsp;<%= link_to 'edit', categories_admin_store_daily_deal_path(@daily_deal), class: 'small float-end' %></h4>
   <ul>
     <% @daily_deal.categories.each do |cat| %>
       <li><%= cat.name %></li>
@@ -235,7 +234,7 @@
   </ul>
   <hr/>
 
-  <h4>Locations &nbsp;<%= link_to 'edit', locations_admin_store_daily_deal_path(@daily_deal), class: 'small pull-right' %></h4>
+  <h4>Locations &nbsp;<%= link_to 'edit', locations_admin_store_daily_deal_path(@daily_deal), class: 'small float-end' %></h4>
 </div>
 
 
@@ -246,10 +245,6 @@
 
 <% content_for :head do %>
   <style>
-      a.small {
-          color: #ccc;
-      }
-
       .deal-info {
           text-align: center;
           font-size: 1.8em;

@@ -1,9 +1,9 @@
-<form action="/admin/store/voucher_groups/<%= @voucher_group.id %>/vouchers" method="post" class="pull-right">
+<form action="/admin/store/voucher_groups/<%= @voucher_group.id %>/vouchers" method="post" class="float-end">
   <%= token_tag %>
   <input type="hidden" name="id" value="<%= @voucher_group.id %>">
   <input type="text" name="num" placeholder="num vouchers"/ >
   <input type="text" name="len" placeholder="size"/>
-  <button class="btn btn-sm btn-default">Create</button>
+  <button class="btn btn-sm btn-outline-secondary">Create</button>
 </form>
 
 <h2><%= @voucher_group.name %></h2>
@@ -14,7 +14,7 @@
 <% if @voucher_group.vouchers.length > 2 %>
   <% @voucher_group.vouchers.each_slice(@voucher_group.vouchers.length / 2) do |vouchers| %>
     <div class="col-md-6">
-      <table class="table table-condensed table-striped">
+      <table class="table table-sm table-striped">
         <tr>
           <th>Voucher code</th>
           <th>Issued</th>

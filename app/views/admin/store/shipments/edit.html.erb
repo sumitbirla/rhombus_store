@@ -2,12 +2,12 @@
 <hr>
 <%= render 'admin/shared/error_messages', object: @shipment %>
 
-<%= simple_form_for [:admin, :store, @shipment] do |f| %>
+<%= simple_form_for [:admin, :store, @shipment], html: { data: { controller: "store--totals" } } do |f| %>
   <%= f.hidden_field :order_id %>
   <%= f.hidden_field :sequence %>
   <%= f.hidden_field :status %>
 
-  <table class="table table-striped table-condensed table-bordered">
+  <table class="table table-striped table-sm table-bordered">
     <tr>
       <th>Item</th>
       <th>Description</th>
@@ -28,7 +28,7 @@
               .sum(:quantity)
         end
       %>
-      <tr class="<%= 'danger' if avl < item.quantity %>">
+      <tr class="<%= 'table-danger' if avl < item.quantity %>">
         <td nowrap>
           <%= itemf.hidden_field :order_item_id %>
           <%= item.order_item.item_number %></td>
@@ -37,7 +37,7 @@
         <td class="calign"><%= number_with_delimiter(avl) %></td>
         <td class="calign"><%= itemf.number_field :quantity, unit_price: (item.order_item ? item.order_item.unit_price : '0.0'), class: "item-qty", style: 'width: 80px; text-align: center;' %></td>
         <td class="calign"><%= itemf.text_field :special_status %></td>
-        <td><i class="fa fa-times light"></i><%= itemf.hidden_field :_destroy, class: 'destroy' %></td>
+        <td><a href="#" class="text-body-secondary" data-remove-row title="Remove"><i class="fa fa-times"></i></a><%= itemf.hidden_field :_destroy, class: 'destroy' %></td>
       </tr>
     <% end %>
   </table>
@@ -46,9 +46,9 @@
   <div class="row">
 
     <div class="col-md-6">
-      <div class="panel panel-primary">
-        <div class="panel-heading">Ship From:</div>
-        <div class="panel-body">
+      <div class="card mb-3 border-primary-subtle card-primary">
+        <div class="card-header">Ship From:</div>
+        <div class="card-body">
           <%= f.input :ship_from_name, label: 'Name' %>
           <%= f.input :ship_from_company, label: 'Company' %>
           <%= f.input :ship_from_street1, label: 'Street 1' %>
@@ -60,18 +60,18 @@
         </div>
       </div>
 
-      <div class="panel panel-primary">
-        <div class="panel-heading">Shipper Contact:</div>
-        <div class="panel-body">
+      <div class="card mb-3 border-primary-subtle card-primary">
+        <div class="card-header">Shipper Contact:</div>
+        <div class="card-body">
           <%= f.input :ship_from_email, label: 'Email' %>
           <%= f.input :ship_from_phone, label: 'Phone' %>
           <%= f.input :notes, input_html: {class: '', rows: 2} %>
         </div>
       </div>
 
-      <div class="panel panel-success">
-        <div class="panel-heading"><%= link_to "update", "#", class: 'update-invoice pull-right' %>Invoice</div>
-        <div class="panel-body">
+      <div class="card mb-3 border-success-subtle card-success">
+        <div class="card-header"><a href="#" class="float-end" data-action="store--totals#invoice"><i class="fa fa-calculator"></i> update</a>Invoice</div>
+        <div class="card-body">
           <%= f.input :external_id %>
           <%= f.input :external_name %>
           <%= f.input :billing_processed %>
@@ -84,9 +84,9 @@
 
     <div class="col-md-6">
 
-      <div class="panel panel-primary">
-        <div class="panel-heading">Recipient Address:</div>
-        <div class="panel-body">
+      <div class="card mb-3 border-primary-subtle card-primary">
+        <div class="card-header">Recipient Address:</div>
+        <div class="card-body">
           <%= f.input :recipient_name, label: 'Recipient' %>
           <%= f.input :recipient_company, label: 'Company' %>
           <%= f.input :recipient_street1, label: 'Street 1' %>
@@ -98,9 +98,9 @@
         </div>
       </div>
 
-      <div class="panel panel-success">
-        <div class="panel-heading">Shipment Details:</div>
-        <div class="panel-body">
+      <div class="card mb-3 border-success-subtle card-success">
+        <div class="card-header">Shipment Details:</div>
+        <div class="card-body">
           <%
             dropship_category = Category.find_by(slug: 'dropshippers')
             dropshippers = Affiliate.where(id: AffiliateCategory.select(:affiliate_id).where(category_id: dropship_category.id)) unless dropship_category.nil?
@@ -127,7 +127,6 @@
 <% end %>
 
 
-
 <% content_for :title do %>
   Shipment <%= @shipment.order_id %>-<%= @shipment.sequence %>
 <% end %>
@@ -135,48 +134,12 @@
 
 <% content_for :head do %>
   <style>
-      .form-inline .form-group {
-          margin: 10px 0;
-      }
-
-      .fa-times {
-          cursor: pointer;
-      }
 
       .bold {
           font-weight: bold;
       }
   </style>
 
-  <script>
-      $(document).ready(function () {
-          $("#master-search").val("shp ");
-
-          $(".update-invoice").click(function (e) {
-
-              e.preventDefault();
-              var total = 0.0;
-
-              $(".item-qty").each(function () {
-                  var unit_price = parseFloat($(this).attr("unit_price"));
-                  var quantity = parseFloat($(this).val());
-
-                  if (!isNaN(unit_price) && !isNaN(quantity))
-                      total += unit_price * quantity;
-              });
-
-              $("#shipment_invoice_amount").val(total.toFixed(2));
-          });
-
-
-          $(".fa-times").click(function () {
-              $(this).parent().parent().hide("slow");
-              $(this).siblings(".destroy").val("true");
-              return false;
-          });
-
-      });
-  </script>
 <% end %>
 
 
@@ -190,3 +153,5 @@
     <li class="active">new</li>
   <% end %>
 <% end %>
+
+<% content_for :search_prefix, "shp " %>

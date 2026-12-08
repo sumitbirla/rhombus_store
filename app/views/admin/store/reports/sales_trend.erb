@@ -1,15 +1,15 @@
 <h2>
-  <span class="pull-right light"><i class="far fa-clock"> <%= systime DateTime.now %></i></span>
+  <span class="float-end light"><i class="far fa-clock"> <%= systime DateTime.now %></i></span>
   Sales Trend
 </h2>
 <hr>
 
-<table id="sales-trend-table" class="table table-condensed tablesorter">
+<table id="sales-trend-table" class="table table-sm" data-sortable>
   <thead>
   <tr>
     <th>SKU</th>
     <th>Item</th>
-    <th>Trend</th>
+    <th data-sortable="false">Trend</th>
     <th>last 6 mo.</th>
     <th>last 3 mo.</th>
     <th>last 1 mo.</th>
@@ -42,46 +42,31 @@
     <tr>
       <td><%= link_to r[1], admin_store_product_path(r[0]) %></td>
       <td><%= r[2] %></td>
-      <td><span class="inlinesparkline"><%= data_points.join(",") %></span></td>
-      <td class="text-right"><%= r[3] %></td>
-      <td class="text-right"><%= mo3 %></td>
-      <td class="text-right"><%= mo1 %></td>
-      <td class="text-right"><%= wk2 %></td>
-      <td class="text-right"><%= wk1 %></td>
-      <td class="text-right" style="background-color: <%= (stock > mo1) || (mo1 == 0) ? "rgb(217, 237, 247);" : "rgb(242, 222, 222);" %>"><%= stock %></td>
+      <td><span data-sparkline="<%= data_points.join(",") %>"><%= data_points.join(",") %></span></td>
+      <td class="text-end"><%= r[3] %></td>
+      <td class="text-end"><%= mo3 %></td>
+      <td class="text-end"><%= mo1 %></td>
+      <td class="text-end"><%= wk2 %></td>
+      <td class="text-end"><%= wk1 %></td>
+      <td class="text-end" style="background-color: <%= (stock > mo1) || (mo1 == 0) ? "rgb(217, 237, 247);" : "rgb(242, 222, 222);" %>"><%= stock %></td>
     </tr>
   <% end %>
   </tbody>
   <tfooter>
     <tr>
       <td colspan="3"><b>Total:</b></td>
-      <td class="text-right"><b><%= number_with_delimiter @data_6mo.sum { |x| x[3] } %></b></td>
-      <td class="text-right"><b><%= number_with_delimiter @data_3mo.sum { |x| x[1] } %></b></td>
-      <td class="text-right"><b><%= number_with_delimiter @data_1mo.sum { |x| x[1] } %></b></td>
-      <td class="text-right"><b><%= number_with_delimiter @data_2wk.sum { |x| x[1] } %></b></td>
-      <td class="text-right"><b><%= number_with_delimiter @data_1wk.sum { |x| x[1] } %></b></td>
-      <td class="text-right"><b><%= number_with_delimiter @stock.sum { |x| x[1] } %></b></td>
+      <td class="text-end"><b><%= number_with_delimiter @data_6mo.sum { |x| x[3] } %></b></td>
+      <td class="text-end"><b><%= number_with_delimiter @data_3mo.sum { |x| x[1] } %></b></td>
+      <td class="text-end"><b><%= number_with_delimiter @data_1mo.sum { |x| x[1] } %></b></td>
+      <td class="text-end"><b><%= number_with_delimiter @data_2wk.sum { |x| x[1] } %></b></td>
+      <td class="text-end"><b><%= number_with_delimiter @data_1wk.sum { |x| x[1] } %></b></td>
+      <td class="text-end"><b><%= number_with_delimiter @stock.sum { |x| x[1] } %></b></td>
     </tr>
   </tfooter>
 </table>
 
 
 <% content_for :title, "Sales Trends" %>
-
-<% content_for :head do %>
-  <link href="/rhombus_store/tablesorter.css" rel="stylesheet" type="text/css">
-  <script src="/rhombus_store/jquery.tablesorter.min.js"></script>
-  <script src="/rhombus_store/jquery.sparkline.min.js"></script>
-
-  <script>
-      $(document).ready(function () {
-          $("#sales-trend-table").tablesorter();
-          $('.inlinesparkline').sparkline('html', {width: '50px'});
-      });
-  </script>
-
-<% end %>
-
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">eCommerce</a></li>

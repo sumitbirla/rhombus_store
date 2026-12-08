@@ -23,12 +23,12 @@
       - system -
     <% end %>
   </td>
-  <td class="text-right"><%= number_with_delimiter(t.total.abs) %></td>
+  <td class="text-end"><%= number_with_delimiter(t.total.abs) %></td>
   <td class="text-center small">- <%= pluralize(t.item_count, "item") %> -</td>
   <td><%= t.external_id %></td>
   <td><%= t.responsible_party.presence || '- system -' %></td>
   <td><%= actions.join(" / ") %></td>
-  <td class="text-right actions">
+  <td class="text-end actions">
     <%= link_to :edit, edit_admin_inventory_inventory_transaction_path(t) %> &nbsp;
     <%= link_to :delete,
                 {action: "destroy", id: t.id},

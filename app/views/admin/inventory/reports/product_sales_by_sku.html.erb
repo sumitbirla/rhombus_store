@@ -4,10 +4,10 @@
 
 <b>Total sold: <%= number_with_delimiter @data.sum { |x| x[3] } %></b><br><br>
 
-<ul class="nav nav-tabs">
-  <li role="presentation" class="active"><a href="#">By SKU</a></li>
-  <li role="presentation"><a href="/admin/store/reports/product_sales">By Label</a></li>
-  <li role="presentation"><a href="/admin/store/reports/product_sales_by_affiliate">By Affiliate</a></li>
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">By SKU</a></li>
+  <li class="nav-item"><a class="nav-link" href="/admin/store/reports/product_sales">By Label</a></li>
+  <li class="nav-item"><a class="nav-link" href="/admin/store/reports/product_sales_by_affiliate">By Affiliate</a></li>
 </ul>
 
 
@@ -18,7 +18,7 @@
     <% end %>
     <th>Item</th>
     <th>Title</th>
-    <th class="text-right">Qty Sold</th>
+    <th class="text-end">Qty Sold</th>
   </tr>
   <% @data.each do |row| %>
     <tr>
@@ -27,7 +27,7 @@
       <% end %>
       <td><%= link_to row[2], admin_store_product_path(row[1]) %></td>
       <td><%= row[4] %></td>
-      <td class="text-right"><%= number_with_delimiter row[3] %></td>
+      <td class="text-end"><%= number_with_delimiter row[3] %></td>
     </tr>
   <% end %>
 </table>

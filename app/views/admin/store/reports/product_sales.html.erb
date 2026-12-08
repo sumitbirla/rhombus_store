@@ -4,10 +4,10 @@
 <b>Total revenue: <%= number_to_currency @data.sum { |x| x[5] } %></b>
 <hr>
 
-<ul class="nav nav-tabs">
-  <li role="presentation"><a href="/admin/store/reports/product_sales_by_sku">By SKU</a></li>
-  <li role="presentation" class="active"><a href="#">By Label</a></li>
-  <li role="presentation"><a href="/admin/store/reports/product_sales_by_affiliate">By Affiliate</a></li>
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><a class="nav-link" href="/admin/store/reports/product_sales_by_sku">By SKU</a></li>
+  <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">By Label</a></li>
+  <li class="nav-item"><a class="nav-link" href="/admin/store/reports/product_sales_by_affiliate">By Affiliate</a></li>
 </ul>
 
 <table class="table table-striped">

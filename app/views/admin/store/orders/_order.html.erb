@@ -1,5 +1,5 @@
 <tr>
-  <td><input type="checkbox" name="order_id[]" class="multiselect hidden-xs" value="<%= order.id %>"/></td>
+  <td><input type="checkbox" name="order_id[]" class="multiselect d-none d-md-inline-block" value="<%= order.id %>"/></td>
   <td>
     <%= link_to order.id, admin_store_order_path(order) %>
     <% if order.auto_ship %>
@@ -25,7 +25,7 @@
   </td>
   <td><%= order.shipping_city %>, <%= order.shipping_state %></td>
   <td><%= order.ship_latest %></td>
-  <td class="text-right"><%= number_to_currency(order.total) %></td>
-  <td class="text-right hidden-xs"><%= shipment_icons(order) %></td>
-  <td class="text-right"><%= order_status(order) %></td>
+  <td class="text-end"><%= number_to_currency(order.total) %></td>
+  <td class="text-end d-none d-md-table-cell"><%= shipment_icons(order) %></td>
+  <td class="text-end"><%= order_status(order) %></td>
 </tr>

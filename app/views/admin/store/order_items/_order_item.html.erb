@@ -14,7 +14,7 @@
   <tr>
 
     <td>
-      <span class="order-item-thumbnail hidden-print">
+      <span class="order-item-thumbnail d-print-none">
         <a href="<%= cdn_image_url file_path, 800, 700, 0 %>" data-lightbox="image-1">
           <img src="<%= cdn_image_url file_path, 50, 50, 2 %>" title="product" height="50"/>
         </a>
@@ -51,8 +51,8 @@
       <% end %>
 
       <% if order_item.extra_properties.any? %>
-        &nbsp; <i class="far fa-plus-square extra-properties-trigger"></i>
-        <table class="extra-properties" style="display: none;">
+        &nbsp; <a href="#" class="text-body-secondary" data-toggle-sibling="table.extra-properties" title="Extra properties"><i class="far fa-plus-square"></i></a>
+        <table class="extra-properties" hidden>
           <% order_item.extra_properties.each do |ep| %>
             <tr>
               <td><%= ep.name %></td>
