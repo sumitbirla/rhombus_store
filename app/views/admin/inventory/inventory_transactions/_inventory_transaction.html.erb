@@ -1,38 +1,35 @@
-<%
-  t = inventory_transaction
-  actions = []
-  actions << 'replenish' if t.total > 0
-  actions << 'remove' if t.total < 0
-%>
-
+<% t = inventory_transaction %>
 <tr>
-  <td><%= systime_short t.created_at %></td>
-  <td>
-    <% if t.archived %>
-      <i class="text-warning fa fa-archive"></i>
-    <% end %>
-
-    <% if t.bulk_import %>
-      <i class="text-success fa fa-file-import"></i>
-    <% end %>
-  </td>
-  <td>
+  <td class="text-nowrap"><%= systime_short t.created_at %></td>
+  <td class="text-nowrap">
     <% if t.affiliate %>
       <%= link_to t.affiliate.name, admin_system_affiliate_path(t.affiliate) %>
     <% else %>
-      - system -
+      <span class="light">System</span>
     <% end %>
   </td>
-  <td class="text-end"><%= number_with_delimiter(t.total.abs) %></td>
-  <td class="text-center small">- <%= pluralize(t.item_count, "item") %> -</td>
-  <td><%= t.external_id %></td>
-  <td><%= t.responsible_party.presence || '- system -' %></td>
-  <td><%= actions.join(" / ") %></td>
-  <td class="text-end actions">
-    <%= link_to :edit, edit_admin_inventory_inventory_transaction_path(t) %> &nbsp;
-    <%= link_to :delete,
+  <td class="text-end text-nowrap <%= t.total.positive? ? "text-success" : (t.total.negative? ? "text-danger" : "") %>"
+      title="<%= t.total.positive? ? "Replenish" : (t.total.negative? ? "Remove" : "") %>">
+    <%= "+" if t.total.positive? %><%= t.total.negative? ? "−#{number_with_delimiter(t.total.abs)}" : number_with_delimiter(t.total) %>
+  </td>
+  <td class="text-end text-nowrap light"><%= number_with_delimiter(t.item_count) %></td>
+  <td>
+    <% if t.external_id.present? %>
+      <span class="admin-mono"><%= t.external_id %></span>
+    <% end %>
+    <% if t.bulk_import %>
+      <span class="badge text-bg-success ms-1" title="Bulk import"><i class="fa fa-file-import"></i> Bulk</span>
+    <% end %>
+    <% if t.archived %>
+      <span class="badge text-bg-warning ms-1"><i class="fa fa-archive"></i> Archived</span>
+    <% end %>
+  </td>
+  <td class="text-nowrap"><%= t.responsible_party.presence || tag.span("System", class: "light") %></td>
+  <td class="actions">
+    <%= link_to "edit", edit_admin_inventory_inventory_transaction_path(t) %>
+    <%= link_to "delete",
                 {action: "destroy", id: t.id},
                 method: :delete,
-                data: {confirm: "Are you sure? All items items in this transaction will be deleted."} %>
+                data: {confirm: "Delete this transaction and all #{pluralize(t.item_count, "item")} in it?"} %>
   </td>
 </tr>
