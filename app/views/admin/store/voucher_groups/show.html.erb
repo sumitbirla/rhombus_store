@@ -37,7 +37,7 @@
               <% unless voucher.amount_used > 0.0 %>
                 <span class="light">- never -</span>
               <% else %>
-                <%= systime voucher.updated_at %>
+                <%= systime_short voucher.updated_at %>
               <% end %>
             </td>
             <td>

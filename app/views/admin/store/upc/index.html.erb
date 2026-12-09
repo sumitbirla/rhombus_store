@@ -38,7 +38,7 @@
       <td><%= upc.flags %></td>
       <td><%= upc.image_label %></td>
       <td><%= upc.notes %></td>
-      <td><%= systime upc.updated_at %></td>
+      <td><%= systime_short upc.updated_at %></td>
       <td class="text-end">
         <%= link_to "edit", edit_admin_store_upc_path(upc) %> &nbsp;
         <%= link_to "delete",

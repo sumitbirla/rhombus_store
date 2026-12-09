@@ -284,7 +284,7 @@
                 <%= shipment.ship_method.blank? ? '- unavl -' : shipment.ship_method %><br/>
                 <%= shipment.tracking_number %>
               </td>
-              <td class="light"><%= systime shipment.created_at %></td>
+              <td class="light"><%= systime_short shipment.created_at %></td>
               <td><%= shipment_status(shipment) %></td>
               <td class="text-end">
                 <%= link_to "x", {controller: 'shipments', action: "destroy", id: shipment.id},
@@ -352,7 +352,7 @@
   </tr>
   <% @order.history.each do |item| %>
     <tr>
-      <td><%= systime item.created_at %></td>
+      <td><%= systime_short item.created_at %></td>
       <td class="small light">
         <% unless item.user_id.nil? %>
           <%= link_to item.user.name, admin_system_user_path(item.user) %>

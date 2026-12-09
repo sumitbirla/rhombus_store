@@ -15,7 +15,7 @@
     <% end %>
     <%= order.external_order_name.presence || order.external_order_id.presence || order.sales_channel %>
   </td>
-  <td><%= systime(order.submitted) if order.submitted %></td>
+  <td><%= systime_short(order.submitted) if order.submitted %></td>
   <td>
     <% if order.user %>
       <%= link_to order.user, admin_system_user_path(order.user_id) %>

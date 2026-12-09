@@ -16,7 +16,7 @@
   <% @shipments.each do |shipment| %>
     <tr id="<%= shipment.id %>">
       <td nowrap><%= link_to shipment.to_s, admin_store_shipment_path(shipment) %></td>
-      <td nowrap class="light"><%= systime shipment.created_at %></td>
+      <td nowrap class="light"><%= systime_short shipment.created_at %></td>
       <td><%= shipment.recipient_name %></td>
       <td><%= shipment.recipient_city %>, <%= shipment.recipient_state %></td>
       <td class="status"><%= shipment_status(shipment) %></td>

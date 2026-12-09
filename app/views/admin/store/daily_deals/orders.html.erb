@@ -62,7 +62,7 @@
             <i class="fa fa-cubes"></i>
           <% end %>
         </td>
-        <td><%= systime order.submitted if order.submitted %></td>
+        <td><%= systime_short order.submitted if order.submitted %></td>
         <td>
           <% if order.user_id.nil? %>
             <%= order.shipping_name || order.billing_name %>

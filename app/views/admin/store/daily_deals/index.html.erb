@@ -24,7 +24,7 @@
   <% @daily_deals.each do |deal| %>
     <tr>
       <td><%= deal.id %></td>
-      <td><%= systime deal.start_time %></td>
+      <td><%= systime_short deal.start_time %></td>
       <td><%= link_to deal.short_tag_line, admin_store_daily_deal_path(deal) %></td>
       <td><%= number_to_currency(deal.deal_price) %></td>
       <td><%= deal.number_sold %></td>

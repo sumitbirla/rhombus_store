@@ -16,7 +16,7 @@
     <tr>
       <td><%= link_to vg.name, admin_store_voucher_group_path(vg) %></td>
       <td><%= number_to_currency(vg.value) %></td>
-      <td><%= systime vg.expires %></td>
+      <td><%= systime_short vg.expires %></td>
       <td><%= vg.vouchers.length %></td>
       <td>
         <% if vg.expires < DateTime.now %>
