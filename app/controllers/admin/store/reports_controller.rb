@@ -48,15 +48,13 @@ class Admin::Store::ReportsController < Admin::BaseController
       from store_orders o
       join store_order_items oi on oi.order_id = o.id
       join core_users u on o.user_id = u.id
-      where oi.product_id = #{params[:product_id]}
+      where oi.product_id = #{params[:product_id].to_i}
       and o.status = 'shipped'
       and o.submitted > '#{@start_date}' and o.submitted < '#{@end_date}'
       and o.sales_channel LIKE '#{@selected_channel}'
       group by o.user_id
       order by sum(oi.quantity) desc, o.submitted DESC;
     EOF
-
-    puts sql
 
     @data = []
     ActiveRecord::Base.connection.execute(sql).each { |row| @data << row }
@@ -123,7 +121,7 @@ class Admin::Store::ReportsController < Admin::BaseController
       join store_orders o on o.id = shp.order_id
       where shp.created_at > '#{@start_date}' and shp.created_at < '#{@end_date}'
       and o.sales_channel LIKE '#{@selected_channel}'
-      #{"and shp.fulfilled_by_id=" + params[:affiliate_id] if params[:affiliate_id].present?}
+      #{"and shp.fulfilled_by_id=#{params[:affiliate_id].to_i}" if params[:affiliate_id].present?}
       group by date(shp.created_at)
       order by date(shp.created_at) desc;
     EOF
@@ -140,7 +138,7 @@ class Admin::Store::ReportsController < Admin::BaseController
       join store_orders o on o.id = shp.order_id
       where shp.created_at > '#{@start_date}' and shp.created_at < '#{@end_date}'
       and o.sales_channel LIKE '#{@selected_channel}'
-      #{"and shp.fulfilled_by_id=" + params[:affiliate_id] if params[:affiliate_id].present?}
+      #{"and shp.fulfilled_by_id=#{params[:affiliate_id].to_i}" if params[:affiliate_id].present?}
       group by year(shp.created_at), month(shp.created_at)
       order by date(shp.created_at) desc;
     EOF
@@ -312,17 +310,27 @@ class Admin::Store::ReportsController < Admin::BaseController
         .order(:name)
   end
 
-  # Set default paramters for all reports.  Date range defaults to last 1 year
+  # Set default parameters for all reports. Date range defaults to the last year.
+  #
+  # These values are interpolated into the reports' SQL, so they are
+  # validated here: dates must parse and are re-formatted, and the sales
+  # channel must be one that exists (and is escaped as well).
   def set_report_params
-    @sales_channels = Order.distinct(:sales_channel).pluck(:sales_channel)
+    @sales_channels = Order.distinct.pluck(:sales_channel)
     @selected_channel = '%'
     @group_channel = ''
-    unless params[:sales_channel].blank?
-      @selected_channel = params[:sales_channel]
+    if params[:sales_channel].present? && @sales_channels.include?(params[:sales_channel])
+      @selected_channel = ActiveRecord::Base.connection.quote_string(params[:sales_channel])
       @group_channel = "sales_channel, "
     end
 
-    @start_date = params[:start_date] || 1.year.ago.strftime("%Y-%m-%d")
-    @end_date = params[:end_date] || 1.day.from_now.strftime("%Y-%m-%d")
+    @start_date = report_date(params[:start_date], 1.year.ago)
+    @end_date = report_date(params[:end_date], 1.day.from_now)
+  end
+
+  def report_date(value, default)
+    (value.present? ? Date.parse(value.to_s) : default.to_date).strftime("%Y-%m-%d")
+  rescue Date::Error
+    default.to_date.strftime("%Y-%m-%d")
   end
 end

@@ -1,41 +1,52 @@
 <h2><i class="fa fa-chart-line"></i> Reports</h2>
 <hr>
 
-<div class="col-md-6">
-  <dl>
-    <dt><%= link_to 'Best Sellers', admin_store_reports_product_sales_by_sku_path %></dt>
-    <dl>Quanity of each product sold ordered by best sellers</dl>
+<%
+  groups = [
+    ["Sales", "fa-sack-dollar", [
+      ["Best sellers", admin_store_reports_product_sales_by_sku_path, "Top 50 products by quantity shipped"],
+      ["Order volume", admin_store_reports_daily_sales_path, "Shipments and order totals per day",
+       [["Monthly", admin_store_reports_monthly_sales_path]]],
+      ["Sales trend", admin_store_reports_sales_trend_path, "Units sold per product over 1 week to 6 months, against stock"],
+    ]],
+    ["Customers", "fa-users", [
+      ["Top spenders", admin_store_reports_user_leaderboard_path, "Orders and total spent by each customer"],
+      ["Purchase frequency", admin_store_reports_purchase_frequency_path, "How many customers ordered once, twice, and so on"],
+    ]],
+    ["Fulfillment", "fa-truck", [
+      ["Dropshipper stats", admin_store_reports_shipments_path, "Shipments per dropshipper, by status"],
+      ["Dropshipper performance", admin_store_reports_dropshipper_performance_path, "How quickly each dropshipper ships"],
+      ["Delayed shipments", admin_store_reports_delayed_shipments_path, "Shipments that are past their ship-by date"],
+      ["Pending fulfillment", admin_store_reports_pending_fulfillment_path, "Items on open orders that still need to ship"],
+    ]],
+    ["Inventory", "fa-boxes-stacked", [
+      ["Current stock", admin_store_reports_current_stock_path, "Items in stock at each location"],
+      ["Inventory required", admin_store_reports_inventory_required_path, "Stock needed to fill open orders, against what is on hand"],
+    ]],
+  ]
+%>
 
-    <dt><%= link_to 'Top Spenders', admin_store_reports_user_leaderboard_path %></dt>
-    <dl>Orders placed by each customer</dl>
-
-    <dt><%= link_to 'Purchase Frequency', admin_store_reports_purchase_frequency_path %></dt>
-    <dl>How many people ordered 'n' times</dl>
-
-    <dt>Order Volume -
-      <%= link_to "daily", admin_store_reports_daily_sales_path %>,
-      <%= link_to "monthly", admin_store_reports_monthly_sales_path %>
-    </dt>
-    <dl>Number of orders per day</dl>
-
-    <dt><%= link_to "Dropshipper Stats", admin_store_reports_shipments_path %> </dt>
-    <dl>Reports of dropshipper activity</dl>
-
-    <dt><%= link_to "Delayed Shipments", admin_store_reports_delayed_shipments_path %> </dt>
-    <dl>List of shipments that are overdue</dl>
-
-    <dt><%= link_to "Dropshipper Performance", admin_store_reports_dropshipper_performance_path %> </dt>
-    <dl>Dropshipper Performance</dl>
-
-    <dt><%= link_to "Current Stock", admin_store_reports_current_stock_path %> </dt>
-    <dl>Items that are currently in stock and their value</dl>
-
-    <dt><%= link_to "Pending Fulfillment", admin_store_reports_pending_fulfillment_path %> </dt>
-    <dl>Items that need to be fulfilled currently</dl>
-
-    <dt><%= link_to "Sales Trend", admin_store_reports_sales_trend_path %> </dt>
-    <dl>Sales trend of each product</dl>
-  </dl>
+<div class="row g-4">
+  <% groups.each do |title, icon, reports| %>
+    <div class="col-md-6 col-xxl-3">
+      <div class="card h-100">
+        <div class="card-header"><i class="fa <%= icon %> text-body-secondary me-1"></i> <%= title %></div>
+        <div class="list-group list-group-flush">
+          <% reports.each do |name, path, description, extra| %>
+            <div class="list-group-item list-group-item-action position-relative">
+              <div class="d-flex align-items-baseline gap-2">
+                <%= link_to name, path, class: "fw-semibold stretched-link" %>
+                <% Array(extra).each do |label, extra_path| %>
+                  <%= link_to label, extra_path, class: "small ms-auto position-relative", style: "z-index: 2;" %>
+                <% end %>
+              </div>
+              <div class="small text-body-secondary"><%= description %></div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
 </div>
 
 <% content_for :title, "Reports" %>
