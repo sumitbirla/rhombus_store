@@ -1,0 +1,35 @@
+<% upc = @upc %>
+<%= simple_form_for upc, url: (upc.persisted? ? admin_store_upc_path(upc) : admin_store_upc_index_path),
+                    admin_layout: :vertical, html: { class: "admin-edit admin-edit-narrow" } do |f| %>
+  <%= render 'admin/shared/error_messages', object: f.object %>
+
+  <div class="card mb-4">
+    <div class="card-header">UPC</div>
+    <div class="card-body row g-3">
+      <%= f.input :code, label: "UPC-A code", required: true,
+                  hint: "12 digits; the last one is a check digit computed from the first 11.",
+                  input_html: { class: "admin-mono", inputmode: "numeric", maxlength: 16, autocomplete: "off",
+                                pattern: "[0-9 \\-]{12,16}", placeholder: "e.g. 012345678905" },
+                  wrapper_html: { class: "col-12 mb-0" } %>
+      <%= f.input :item, label: "Assigned item",
+                  hint: "The product or batch tag this code is allocated to. Leave blank to keep the code available.",
+                  wrapper_html: { class: "col-12 mb-0" } %>
+      <%= f.input :notes, required: false, wrapper_html: { class: "col-12 mb-0" } %>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header">Other fields</div>
+    <div class="card-body row g-3">
+      <div class="col-12 form-text mt-0">Shown in the UPC list; nothing else in the store reads them.</div>
+      <%= f.input :flags, wrapper_html: { class: "col-sm-6 mb-0" } %>
+      <%= f.input :image_label, label: "Image label", wrapper_html: { class: "col-sm-6 mb-0" } %>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <%= button_tag upc.persisted? ? "Save changes" : "Create UPC", class: "btn btn-primary",
+                   data: { disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..." } %>
+    <%= link_to "Cancel", admin_store_upc_index_path, class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>

@@ -17,6 +17,8 @@ class Upc < ActiveRecord::Base
   self.table_name = "store_upc"
   scope :allocated, -> { where("item IS NOT NULL AND item <> ''") }
   scope :unallocated, -> { where("item IS NULL OR item = ''") }
+  before_validation { self.code = code.to_s.gsub(/\D/, "") unless code.nil? }
+  validates :code, presence: true, uniqueness: true
   validate :check_digit_valid
 
   def to_s
@@ -33,8 +35,9 @@ class Upc < ActiveRecord::Base
   end
 
   def check_digit_valid
-    errors.add(:code, "Incorrect length") unless code.length == 12
-    errors.add(:code, "Check digit is incorrect") unless check_digit == code[11].to_i
+    return if code.blank?
+    return errors.add(:code, "must be 12 digits (has #{code.length})") unless code.length == 12
+    errors.add(:code, "has the wrong check digit: the last digit should be #{check_digit}") unless check_digit == code[11].to_i
   end
 
   # PUNDIT

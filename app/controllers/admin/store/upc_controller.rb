@@ -20,9 +20,9 @@ class Admin::Store::UpcController < Admin::BaseController
     @upc = Upc.new(upc_params)
 
     if @upc.save
-      redirect_to action: 'index', notice: 'Upc was successfully created.'
+      redirect_to admin_store_upc_index_path(q: @upc.code), notice: "UPC #{@upc.code} created."
     else
-      render 'new'
+      render 'new', status: :unprocessable_entity
     end
   end
 
@@ -38,16 +38,16 @@ class Admin::Store::UpcController < Admin::BaseController
     @upc = Upc.find(params[:id])
 
     if @upc.update(upc_params)
-      redirect_to action: 'index', notice: 'Upc was successfully updated.'
+      redirect_to admin_store_upc_index_path(q: @upc.code), notice: "UPC #{@upc.code} saved."
     else
-      render 'edit'
+      render 'edit', status: :unprocessable_entity
     end
   end
 
   def destroy
     @upc = Upc.find(params[:id])
     @upc.destroy
-    redirect_to action: 'index', notice: 'Upc has been deleted.'
+    redirect_to admin_store_upc_index_path, notice: "UPC #{@upc.code} deleted."
   end
 
 
@@ -77,6 +77,6 @@ class Admin::Store::UpcController < Admin::BaseController
   private
 
   def upc_params
-    params.require(:upc).permit!
+    params.require(:upc).permit(:code, :item, :notes, :flags, :image_label)
   end
 end
