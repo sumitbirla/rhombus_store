@@ -1,70 +1,110 @@
-<form action="/admin/store/voucher_groups/<%= @voucher_group.id %>/vouchers" method="post" class="float-end">
-  <%= token_tag %>
-  <input type="hidden" name="id" value="<%= @voucher_group.id %>">
-  <input type="text" name="num" placeholder="num vouchers"/ >
-  <input type="text" name="len" placeholder="size"/>
-  <button class="btn btn-sm btn-outline-secondary">Create</button>
-</form>
-
-<h2><%= @voucher_group.name %></h2>
-<p>Value: <%= number_to_currency(@voucher_group.value) %>, &nbsp; Expires: <%= systime @voucher_group.expires %>
+<%
+  vg = @voucher_group
+  vouchers = @vouchers.to_a
+  issued = vouchers.count(&:issued)
+  used = vouchers.sum(&:amount_used)
+  expired = vg.expires && vg.expires < Time.current
+%>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+  <h2 class="mb-0 me-auto"><i class="fa fa-ticket"></i> <%= vg.name %>
+    <% if expired %><span class="badge text-bg-secondary align-middle fs-6">Expired</span><% end %>
+  </h2>
+  <% if vouchers.any? %>
+    <%= link_to admin_store_voucher_group_path(vg, format: :csv), class: "btn btn-sm btn-outline-secondary" do %>
+      <i class="fa fa-download"></i> Download codes (CSV)
+    <% end %>
+  <% end %>
+  <%= link_to edit_admin_store_voucher_group_path(vg), class: "btn btn-sm btn-outline-secondary" do %>
+    <i class="fa fa-pen"></i> Edit
+  <% end %>
+</div>
 <hr/>
 
-
-<% if @voucher_group.vouchers.length > 2 %>
-  <% @voucher_group.vouchers.each_slice(@voucher_group.vouchers.length / 2) do |vouchers| %>
-    <div class="col-md-6">
-      <table class="table table-sm table-striped">
-        <tr>
-          <th>Voucher code</th>
-          <th>Issued</th>
-          <th>$ Used</th>
-          <th>Last Used</th>
-          <th>&nbsp;</th>
-        </tr>
-        <% vouchers.each do |voucher| %>
-          <tr>
-            <td><%= voucher.code %></td>
-            <td>
-              <% unless voucher.issued %>
-                <%= link_to "issue", issue_admin_store_voucher_path(voucher), class: "light" %>
-              <% else %>
-                <%= tick voucher.issued %>
-              <% end %>
-            </td>
-            <td class="light"><%= number_to_currency voucher.amount_used %></td>
-            <td>
-              <% unless voucher.amount_used > 0.0 %>
-                <span class="light">- never -</span>
-              <% else %>
-                <%= systime_short voucher.updated_at %>
-              <% end %>
-            </td>
-            <td class="actions">
-              <% unless voucher.amount_used > 0.0 %>
-                <%= row_icon_link :delete,
-                            {action: "destroy", controller: "vouchers", id: voucher.id},
-                            method: :delete,
-                            data: {confirm: "Are you sure?"} %>
-              <% end %>
-            </td>
-        <% end %>
-      </table>
+<div class="row g-3 mb-4">
+  <% [["Value per code", number_to_currency(vg.value)],
+      [expired ? "Expired" : "Expires", systime_short(vg.expires)],
+      ["Codes issued", "#{number_with_delimiter issued} of #{number_with_delimiter vouchers.size}"],
+      ["Credit used", "#{number_to_currency used} of #{number_to_currency vg.value * vouchers.size}"]].each do |label, value| %>
+    <div class="col-6 col-lg-3">
+      <div class="card h-100"><div class="card-body py-2">
+        <div class="small text-body-secondary"><%= label %></div>
+        <div class="fs-5 fw-semibold"><%= value %></div>
+      </div></div>
     </div>
   <% end %>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header">Generate codes</div>
+  <div class="card-body">
+    <%= form_tag admin_store_voucher_group_vouchers_path(vg), class: "row g-3 align-items-end", enforce_utf8: false do %>
+      <div class="col-sm-3">
+        <label class="form-label" for="num">How many</label>
+        <input type="number" class="form-control" id="num" name="num" min="1" max="<%= Admin::Store::VoucherGroupsController::MAX_CODES %>" value="10" required>
+      </div>
+      <div class="col-sm-3">
+        <label class="form-label" for="len">Code length</label>
+        <%= select_tag :len, options_for_select(Admin::Store::VoucherGroupsController::CODE_LENGTHS.map { |n| ["#{n} characters", n] }, 12), class: "form-select" %>
+      </div>
+      <div class="col-sm-3">
+        <%= button_tag class: "btn btn-primary", data: { disable_with: "<i class='fa fa-spinner fa-spin'></i> Generating ..." } do %>
+          <i class="fa fa-plus"></i> Generate
+        <% end %>
+      </div>
+      <div class="col-12 form-text mt-1">Random codes of letters a–f and digits, each worth <%= number_to_currency vg.value %> of store credit at checkout.</div>
+    <% end %>
+  </div>
+</div>
+
+<% if vouchers.empty? %>
+  <p class="text-body-secondary">No codes yet.</p>
+<% else %>
+  <div class="table-responsive">
+  <table class="table table-striped table-sm" data-sortable>
+    <thead>
+    <tr>
+      <th>Code</th>
+      <th>Issued</th>
+      <th class="text-end">Used</th>
+      <th class="text-end">Remaining</th>
+      <th>Last used</th>
+      <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    <% vouchers.each do |v|
+      remaining = [vg.value - v.amount_used, 0].max %>
+      <tr>
+        <td class="admin-mono"><%= v.code %></td>
+        <td>
+          <% if v.issued %>
+            <%= tick true %>
+          <% else %>
+            <%= button_to "Mark issued", issue_admin_store_voucher_path(v), method: :post,
+                          class: "btn btn-link btn-sm p-0 light", form: { class: "d-inline" } %>
+          <% end %>
+        </td>
+        <td class="text-end"><%= v.amount_used > 0 ? number_to_currency(v.amount_used) : content_tag(:span, "—", class: "light") %></td>
+        <td class="text-end"><%= remaining.zero? ? content_tag(:span, "Used up", class: "light") : number_to_currency(remaining) %></td>
+        <td class="text-nowrap"><%= v.amount_used > 0 ? systime_short(v.updated_at) : content_tag(:span, "never", class: "light") %></td>
+        <td class="actions">
+          <% if v.amount_used.zero? %>
+            <%= row_icon_link :delete, admin_store_voucher_path(v), method: :delete,
+                              data: { confirm: "Delete code #{v.code}?#{' It has been issued to someone.' if v.issued}" } %>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+    </tbody>
+  </table>
+  </div>
 <% end %>
 
 
-<%= content_for :title do %>
-  Vouchers: <%= @voucher_group.name %>
-<% end %>
-
-
-
-
+<% content_for :title, "Vouchers: #{vg.name}" %>
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">eCommerce</a></li>
   <li><%= link_to "Vouchers", admin_store_voucher_groups_path %></li>
-  <li class="active"><%= @voucher_group.name %></li>
+  <li class="active"><%= vg.name %></li>
 <% end %>

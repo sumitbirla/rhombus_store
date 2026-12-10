@@ -41,7 +41,7 @@
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">eCommerce</a></li>
-  <li><%= link_to "Voucher Groups", admin_store_voucher_groups_path %></li>
+  <li><%= link_to "Vouchers", admin_store_voucher_groups_path %></li>
   <% if vg.persisted? %>
     <li><%= link_to vg.name_was, admin_store_voucher_group_path(vg) %></li>
     <li class="active">Edit</li>

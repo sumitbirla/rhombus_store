@@ -27,6 +27,21 @@ class Admin::Store::VoucherGroupsController < Admin::BaseController
 
   def show
     @voucher_group = authorize VoucherGroup.find(params[:id])
+    @vouchers = @voucher_group.vouchers.order(:id)
+
+    respond_to do |format|
+      format.html
+      format.csv do
+        csv = CSV.generate do |rows|
+          rows << %w[code value expires issued amount_used remaining]
+          @vouchers.each do |v|
+            rows << [v.code, @voucher_group.value, @voucher_group.expires&.iso8601, v.issued ? "yes" : "no",
+                     v.amount_used, [@voucher_group.value - v.amount_used, 0].max]
+          end
+        end
+        send_data csv, filename: "vouchers-#{@voucher_group.id}-#{@voucher_group.name.parameterize}.csv"
+      end
+    end
   end
 
   def edit
@@ -49,18 +64,33 @@ class Admin::Store::VoucherGroupsController < Admin::BaseController
     redirect_to admin_store_voucher_groups_path, notice: "Voucher group deleted."
   end
 
+  CODE_LENGTHS = [8, 12, 16, 20].freeze
+  MAX_CODES = 1000
+
+  # Generates random hex codes for a group. Codes are looked up across all
+  # groups at checkout, so each one is checked against existing codes.
   def create_vouchers
     authorize Voucher, :create?
-
-    group_id = params[:id].to_i
+    group = VoucherGroup.find(params[:voucher_group_id])
     num = params[:num].to_i
-    len = params[:len].to_i / 2
+    len = params[:len].to_i
 
-    num.times.each do
-      Voucher.create voucher_group_id: group_id, code: SecureRandom.hex(len)
+    unless num.between?(1, MAX_CODES) && CODE_LENGTHS.include?(len)
+      return redirect_to admin_store_voucher_group_path(group),
+                         flash: { error: "Choose 1–#{MAX_CODES} codes and a length of #{CODE_LENGTHS.to_sentence(last_word_connector: ' or ')}." }
     end
 
-    redirect_to action: 'show', id: group_id
+    created = 0
+    Voucher.transaction do
+      while created < num
+        code = SecureRandom.hex(len / 2)
+        next if Voucher.exists?(code: code)
+        group.vouchers.create!(code: code)
+        created += 1
+      end
+    end
+
+    redirect_to admin_store_voucher_group_path(group), notice: "#{helpers.pluralize(created, 'code')} generated."
   end
 
 

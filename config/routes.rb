@@ -189,9 +189,9 @@ Rails.application.routes.draw do
         end
       end
       resources :tax_rates
-      resources :vouchers do 
+      resources :vouchers, only: [:destroy] do
         member do
-         get 'issue' 
+          post 'issue'
         end
       end
       resources :voucher_groups do
