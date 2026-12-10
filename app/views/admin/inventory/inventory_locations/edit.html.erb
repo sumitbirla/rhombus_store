@@ -1,44 +1,49 @@
-<h2><%= @inventory_location %></h2>
+<% loc = @inventory_location %>
+<h2><i class="fa fa-warehouse"></i> <%= loc.persisted? ? "Edit location #{loc.name_was}" : "New location" %></h2>
 <hr/>
 
-
-<%= simple_form_for [:admin, :inventory, @inventory_location] do |f| %>
-
+<%= simple_form_for [:admin, :inventory, loc], admin_layout: :vertical, html: { class: "admin-edit admin-edit-narrow" } do |f| %>
   <%= render 'admin/shared/error_messages', object: f.object %>
 
-  <div class="row">
-
-    <div class="col-md-7">
-      <%= f.input :name %>
-      <%= f.input :depth %>
-      <%= f.input :width %>
-      <%= f.input :height %>
-      <%= f.input :notes, as: :text, input_html: {rows: 4} %>
+  <div class="card mb-4">
+    <div class="card-header">Location</div>
+    <div class="card-body row g-3">
+      <%= f.input :name, wrapper_html: { class: "col-12 mb-0" } %>
+      <% [[:depth, "Depth"], [:width, "Width"], [:height, "Height"]].each do |attr, label| %>
+        <%= f.input attr, label: label, wrapper_html: { class: "col-sm-4 mb-0" } do %>
+          <%= f.number_field attr, step: "any", min: 0,
+                             class: "form-control text-end#{' is-invalid' if f.object.errors[attr].any?}" %>
+        <% end %>
+      <% end %>
+      <%= f.input :notes, as: :text, input_html: { rows: 3 }, wrapper_html: { class: "col-12 mb-0" } %>
     </div>
+  </div>
 
-    <div class="col-md-5">
-      <div class="card mb-3 options-panel">
-        <div class="card-header">Flags</div>
-        <div class="card-body">
-          <div class="row">
-            <div class="col-md-6"><%= f.input_field :usable %> &nbsp; Usable</div>
-            <div class="col-md-6"><%= f.input_field :large_box %> &nbsp; Large Box</div>
-            <div class="col-md-6"><%= f.input_field :heavy_box %> &nbsp; Heavy Box</div>
-            <div class="col-md-6"><%= f.input_field :holding_area %> &nbsp; Holding Area</div>
+  <div class="card mb-4">
+    <div class="card-header">Flags</div>
+    <div class="card-body row g-2">
+      <% [[:usable, "Usable"], [:large_box, "Large boxes"],
+          [:heavy_box, "Heavy boxes"], [:holding_area, "Holding area"]].each do |attr, label| %>
+        <div class="col-sm-6">
+          <div class="form-check mb-0">
+            <%= f.check_box attr, class: "form-check-input" %>
+            <%= f.label attr, label, class: "form-check-label" %>
           </div>
         </div>
-      </div>
+      <% end %>
     </div>
-
   </div>
-  <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
 
+  <div class="d-flex align-items-center gap-3">
+    <%= button_tag "Save location", class: "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Saving…"} %>
+    <%= link_to "Cancel", admin_inventory_inventory_locations_path, class: "btn btn-link text-body-secondary" %>
+  </div>
 <% end %>
 
+<% content_for :title, loc.persisted? ? "Location #{loc.name_was}" : "New location" %>
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">Inventory</a></li>
   <li><%= link_to "Locations", admin_inventory_inventory_locations_path %></li>
-  <li class="active"><%= @inventory_location %></li>
+  <li class="active"><%= loc.persisted? ? loc.name_was : "New" %></li>
 <% end %>
-
