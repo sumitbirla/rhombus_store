@@ -14,7 +14,7 @@ class Admin::Store::BrandsController < Admin::BaseController
   end
 
   def new
-    @brand = authorize Brand.new(name: 'New Brand')
+    @brand = authorize Brand.new
     render 'edit'
   end
 

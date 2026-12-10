@@ -1,32 +1,52 @@
-<h2>
-  <% unless @brand.logo.blank? %>
-    <img src="<%= cdn_image_url @brand.logo, 150, 50, 0 %>" alt="logo" class="float-end"/>
-  <% end %>
-  <%= @brand.name %>
-</h2>
+<% brand = @brand %>
+<h2><i class="fa fa-tag"></i> <%= brand.persisted? ? brand.name : "New brand" %></h2>
 <hr/>
 
-<%= simple_form_for [:admin, :store, @brand] do |f| %>
-
+<%= simple_form_for [:admin, :store, brand], admin_layout: :vertical, html: { class: "admin-edit" } do |f| %>
   <%= render 'admin/shared/error_messages', object: f.object %>
 
-  <%= f.input :name %>
-  <%= f.input :slug, input_html: { data: { slug_from: "#brand_name" } } %>
-  <%= f.input :website %>
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7">
+      <div class="card h-100">
+        <div class="card-header">Brand</div>
+        <div class="card-body row g-3">
+          <%= f.input :name, wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :slug, input_html: { data: { slug_from: "#brand_name" }, class: "font-monospace" },
+                      wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :website, input_html: { placeholder: "https://" }, wrapper_html: { class: "col-12 mb-0" } %>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card h-100">
+        <div class="card-header">Logo</div>
+        <div class="card-body">
+          <%= ckfinder_input(brand, "logo", layout: :vertical, label: "Image", class: "mb-0") %>
+        </div>
+      </div>
+    </div>
+  </div>
 
-  <%= ckfinder_input(@brand, "logo") %>
-  <%= ckeditor_input(@brand, "about") %>
+  <div class="card mb-4">
+    <div class="card-header">About</div>
+    <div class="card-body">
+      <%= ckeditor_input_field(brand, "about") %>
+    </div>
+  </div>
 
-  <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
-
+  <div class="d-flex gap-2">
+    <%= button_tag "Save changes", class: "btn btn-primary",
+                   data: { disable_with: "<i class='fa-solid fa-spinner fa-spin'></i> Saving…" } %>
+    <%= link_to "Cancel", admin_store_brands_path, class: "btn btn-outline-secondary" %>
+  </div>
 <% end %>
 
 
-<% content_for :title, @brand.name %>
+<% content_for :title, brand.persisted? ? "Brand: #{brand.name}" : "New brand" %>
 
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">eCommerce</a></li>
   <li><%= link_to "Brands", admin_store_brands_path %></li>
-  <li class="active"><%= @brand.name %></li>
+  <li class="active"><%= brand.persisted? ? brand.name : "New" %></li>
 <% end %>
