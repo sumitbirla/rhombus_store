@@ -17,7 +17,7 @@ module OrderHelper
       css_class += 'text-bg-secondary'
     end
 
-    "<span class='badge #{css_class}'>#{order.status}</span>".html_safe
+    "<span class='badge #{css_class}' title='#{order.status}'>#{order.status.to_s.humanize}</span>".html_safe
   end
 
   def product_status(product)

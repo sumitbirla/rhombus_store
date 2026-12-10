@@ -1,5 +1,5 @@
-<select id="selAction" class="form-control" style="display: inline; width: 70%">
-  <option> - - Select Action - -</option>
+<select id="selAction" class="form-select form-select-sm w-auto d-inline-block" aria-label="Action for selected orders">
+  <option>Action for selected…</option>
   <option method="get" value="/admin/store/orders/new">New Order</option>
   <option method="post" value="/admin/store/orders_create_shipment">Create Shipments</option>
   <option method="post" value="/admin/store/orders_print_receipts" print-dialog="true" print-format="pdf">Print Receipts
@@ -13,4 +13,4 @@
     <% end %>
   </optgroup>
 </select>
-<input type="button" class="btn btn-outline-secondary btn-sm" id="btnAction" value="Go"/>
+<input type="button" class="btn btn-outline-secondary btn-sm align-top" id="btnAction" value="Go"/>

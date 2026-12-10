@@ -1,21 +1,23 @@
+<% late = order.ship_latest && order.ship_latest < Date.current && %w[awaiting_shipment backordered partially_shipped].include?(order.status) %>
 <tr>
-  <td><input type="checkbox" name="order_id[]" class="multiselect d-none d-md-inline-block" value="<%= order.id %>"/></td>
-  <td>
+  <td><input type="checkbox" name="order_id[]" class="multiselect d-none d-md-inline-block" value="<%= order.id %>" aria-label="Select order <%= order.id %>"/></td>
+  <td class="text-nowrap">
     <%= link_to order.id, admin_store_order_path(order) %>
     <% if order.auto_ship %>
-      &nbsp; <i class="fa text-success fa-refresh"></i>
+      <i class="fa-solid fa-rotate text-success ms-1" title="Autoship" aria-label="Autoship"></i>
     <% end %>
     <% if order.po %>
-      &nbsp; <i class="fa text-danger fa-file-text-o"></i>
+      <i class="fa-regular fa-file-lines text-danger ms-1" title="Purchase order" aria-label="Purchase order"></i>
     <% end %>
   </td>
-  <td>
+  <td class="text-nowrap">
     <% if order.affiliate %>
-      <%= link_to order.affiliate.code.presence || "[#{order.affiliate_id}]", admin_system_affiliate_path(order.affiliate_id) %>&nbsp;
+      <%= link_to order.affiliate.code.presence || "[#{order.affiliate_id}]", admin_system_affiliate_path(order.affiliate_id),
+                  class: "me-1", title: order.affiliate.name %>
     <% end %>
-    <%= order.external_order_name.presence || order.external_order_id.presence || order.sales_channel %>
+    <span class="text-body-secondary"><%= order.external_order_name.presence || order.external_order_id.presence || order.sales_channel %></span>
   </td>
-  <td><%= systime_short(order.submitted) if order.submitted %></td>
+  <td class="text-nowrap"><%= systime_short(order.submitted) if order.submitted %></td>
   <td>
     <% if order.user %>
       <%= link_to order.user, admin_system_user_path(order.user_id) %>
@@ -23,9 +25,22 @@
       <%= order.shipping_name.presence || order.billing_name %>
     <% end %>
   </td>
-  <td><%= order.shipping_city %>, <%= order.shipping_state %></td>
-  <td><%= order.ship_latest %></td>
-  <td class="text-end"><%= number_to_currency(order.total) %></td>
-  <td class="text-end d-none d-md-table-cell"><%= shipment_icons(order) %></td>
-  <td class="text-end"><%= order_status(order) %></td>
+  <td><%= [order.shipping_city.to_s.strip, order.shipping_state].compact_blank.join(", ") %></td>
+  <td class="text-nowrap">
+    <% if order.ship_latest %>
+      <span class="<%= "text-danger fw-semibold" if late %>" title="<%= "Past ship-by date" if late %>">
+        <%= order.ship_latest.year == Date.current.year ? order.ship_latest.strftime("%b %-d") : order.ship_latest.strftime("%b %-d, %Y") %>
+      </span>
+    <% end %>
+  </td>
+  <td class="text-end text-nowrap"><%= number_to_currency(order.total) %></td>
+  <td class="text-center text-nowrap d-none d-md-table-cell">
+    <% order.shipments.first(3).each do |s| %>
+      <%= link_to admin_store_shipment_path(s), title: "Shipment #{s.id}: #{s.status.to_s.humanize}",
+                  class: { "shipped" => "text-success", "void" => "text-danger" }.fetch(s.status, "text-body-tertiary") do %>
+        <i class="fa-solid fa-truck" aria-hidden="true"></i>
+      <% end %>
+    <% end %>
+  </td>
+  <td class="text-end text-nowrap"><%= order_status(order) %></td>
 </tr>
