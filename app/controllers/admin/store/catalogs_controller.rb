@@ -11,7 +11,7 @@ class Admin::Store::CatalogsController < Admin::BaseController
   end
 
   def new
-    @catalog = authorize Catalog.new(name: 'New Catalog')
+    @catalog = authorize Catalog.new
     render 'edit'
   end
 

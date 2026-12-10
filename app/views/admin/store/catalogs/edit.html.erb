@@ -1,27 +1,34 @@
-<h2>
-  <%= @catalog.name %>
-</h2>
+<% cat = @catalog %>
+<h2><i class="fa fa-book-open"></i> <%= cat.persisted? ? "Edit catalog #{cat.name_was}" : "New catalog" %></h2>
 <hr/>
 
-<%= simple_form_for [:admin, :store, @catalog] do |f| %>
-
+<%= simple_form_for [:admin, :store, cat], admin_layout: :vertical, html: { class: "admin-edit admin-edit-narrow" } do |f| %>
   <%= render 'admin/shared/error_messages', object: f.object %>
 
-  <%= f.input :name %>
-  <%= f.input :code %>
-  <%= f.input :url %>
+  <div class="card mb-4">
+    <div class="card-header">Catalog</div>
+    <div class="card-body row g-3">
+      <%= f.input :name, input_html: { placeholder: "e.g. Stock On Demand" }, wrapper_html: { class: "col-sm-8 mb-0" } %>
+      <%= f.input :code, hint: "Short and unique, e.g. SOD", input_html: { class: "admin-mono" },
+                  wrapper_html: { class: "col-sm-4 mb-0" } %>
+      <%= f.input :url, label: "URL", input_html: { placeholder: "https://…" }, wrapper_html: { class: "col-12 mb-0" } %>
+    </div>
+  </div>
 
-  <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
-
+  <div class="d-flex align-items-center gap-3">
+    <%= button_tag "Save catalog", class: "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Saving…"} %>
+    <%= link_to "Cancel", admin_store_catalogs_path, class: "btn btn-link text-body-secondary" %>
+    <% if cat.persisted? %>
+      <span class="ms-auto small text-body-secondary"><%= pluralize cat.product_catalogs.count, "product" %> in this catalog</span>
+    <% end %>
+  </div>
 <% end %>
 
 
-
-<% content_for :title, @catalog.name %>
-
+<% content_for :title, cat.persisted? ? "Catalog #{cat.name_was}" : "New catalog" %>
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">eCommerce</a></li>
   <li><%= link_to "Catalogs", admin_store_catalogs_path %></li>
-  <li class="active"><%= @catalog.name %></li>
+  <li class="active"><%= cat.persisted? ? cat.name_was : "New" %></li>
 <% end %>
