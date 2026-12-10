@@ -19,8 +19,8 @@
   <td class="actions text-end d-none d-md-table-cell">
     <%= row_icon_link :edit, edit_admin_inventory_purchase_order_path(po) %>
     <%= row_icon_link :delete,
-                {action: "destroy", id: po.id},
+                admin_inventory_purchase_order_path(po),
                 method: :delete,
-                data: {confirm: "Are you sure?"} %>
+                data: {confirm: "Delete purchase order #{po.id}?"} %>
   </td>
 </tr>

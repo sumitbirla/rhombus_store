@@ -16,7 +16,7 @@
       <span class="text-body-tertiary" title="Inventory records use this location, so it can't be deleted"><i class="fa fa-lock"></i></span>
     <% else %>
       <%= row_icon_link :delete,
-                  {action: "destroy", id: loc.id},
+                  admin_inventory_inventory_location_path(loc),
                   method: :delete,
                   data: {confirm: "Delete location #{loc.name}?"} %>
     <% end %>

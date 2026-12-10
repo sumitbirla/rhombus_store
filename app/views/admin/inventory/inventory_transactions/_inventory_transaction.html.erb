@@ -28,7 +28,7 @@
   <td class="actions">
     <%= row_icon_link :edit, edit_admin_inventory_inventory_transaction_path(t) %>
     <%= row_icon_link :delete,
-                {action: "destroy", id: t.id},
+                admin_inventory_inventory_transaction_path(t),
                 method: :delete,
                 data: {confirm: "Delete this transaction and all #{pluralize(t.item_count, "item")} in it?"} %>
   </td>
