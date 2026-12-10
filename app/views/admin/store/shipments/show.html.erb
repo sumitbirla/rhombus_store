@@ -1,292 +1,260 @@
-<div class="dropdown float-end">
-  <%= link_to admin_store_order_path(@shipment.order), class: "btn btn-outline-secondary" do %>
-    <i class="fa fa-shopping-cart"></i> &nbsp;View Order
-  <% end %> &nbsp;
+<%
+  na = ->(v) { v.to_s.strip.presence unless v.to_s.strip.casecmp?("n/a") }
+  address = ->(name, company, street1, street2, city, state, zip, country) {
+    city_line = [[na[city], na[state]].compact.join(", "), na[zip]].compact.join(" ")
+    [na[name], na[company], na[street1], na[street2], city_line.presence,
+     Country.find_country_by_alpha2(country)&.to_s].compact
+  }
+  ship_from = address[@shipment.ship_from_name, @shipment.ship_from_company, @shipment.ship_from_street1, @shipment.ship_from_street2,
+                      @shipment.ship_from_city, @shipment.ship_from_state, @shipment.ship_from_zip, @shipment.ship_from_country]
+  ship_to = address[@shipment.recipient_name, @shipment.recipient_company, @shipment.recipient_street1, @shipment.recipient_street2,
+                    @shipment.recipient_city, @shipment.recipient_state, @shipment.recipient_zip, @shipment.recipient_country]
+  seller_rows = [[:seller_cogs, "Seller COGS"], [:seller_shipping_fee, "Seller shipping fee"],
+                 [:seller_transaction_fee, "Seller transaction fee"], [:fulfiller_external_id, "Fulfiller external ID"]]
+                  .select { |attr, _| @shipment.send(attr).present? }
+  fmt_date = ->(d) { d && (d.year == Date.current.year ? d.strftime("%b %-d") : d.strftime("%b %-d, %Y")) }
+%>
 
-  <a class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" href="#">
-    <i class="fa fa-hand-o-right"></i> Select Action
-  </a>
-  <ul class="dropdown-menu" role="menu">
-    <li>
-      <%= link_to edit_admin_store_shipment_path(@shipment), class: "dropdown-item" do %>
-        <i class="fa fa-edit"></i> Edit
-      <% end %>
-    </li>
-    <li>
-      <%= link_to admin_store_shipments_product_labels_path(shipment_id: [@shipment.id]), class: "dropdown-item" do %>
-        <i class="fa fa-print"></i> Product Labels
-      <% end %>
-    </li>
-    <li>
-      <%= link_to new_admin_billing_invoice_path(shipment_id: @shipment.id), class: "dropdown-item" do %>
-        <i class="fa fa-file-o"></i> Create Invoice
-      <% end %>
-    </li>
-    <li>
-      <%= link_to admin_store_shipments_packing_slip_batch_path, class: "dropdown-item print-link", "print-format" => "pdf" do %>
-        <i class="fa fa-print"></i> Print Packing Slip
-      <% end %>
-    </li>
-    <% if @shipment.items.length > 1 %>
+<div class="float-end d-flex gap-2">
+  <%= link_to admin_store_order_path(@shipment.order), class: "btn btn-sm btn-outline-secondary" do %>
+    <i class="fa fa-shopping-cart"></i> View order
+  <% end %>
+  <%= link_to edit_admin_store_shipment_path(@shipment), class: "btn btn-sm btn-outline-secondary" do %>
+    <i class="fa fa-pen"></i> Edit
+  <% end %>
+  <div class="dropdown">
+    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+      More
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
       <li>
-        <%= link_to scan_admin_store_shipment_path(@shipment), class: "dropdown-item" do %>
-          <i class="fa fa-barcode"></i> Scan
+        <%= link_to admin_store_easy_post_path(shipment_id: @shipment.id), class: "dropdown-item" do %>
+          <i class="fa fa-truck fa-fw"></i> Get rates and ship
         <% end %>
       </li>
-    <% end %>
-    <% if @shipment.status == "shipped" %>
       <li>
-        <%= link_to email_confirmation_admin_store_shipment_path(@shipment), class: "dropdown-item" do %>
-          <i class="fa fa-envelope"></i> Email tracking info
+        <%= link_to admin_store_shipments_packing_slip_batch_path, class: "dropdown-item print-link", "print-format" => "pdf" do %>
+          <i class="fa fa-print fa-fw"></i> Print packing slip
         <% end %>
       </li>
-    <% end %>
-    <li>
-      <%= link_to admin_store_easy_post_path(shipment_id: @shipment.id), class: "dropdown-item" do %>
-        <i class="fa fa-truck"></i> Get Rates and Ship
+      <li>
+        <%= link_to admin_store_shipments_product_labels_path(shipment_id: [@shipment.id]), class: "dropdown-item" do %>
+          <i class="fa fa-tag fa-fw"></i> Product labels
+        <% end %>
+      </li>
+      <% if @shipment.items.length > 1 %>
+        <li>
+          <%= link_to scan_admin_store_shipment_path(@shipment), class: "dropdown-item" do %>
+            <i class="fa fa-barcode fa-fw"></i> Scan items
+          <% end %>
+        </li>
       <% end %>
-    </li>
-  </ul>
+      <li><hr class="dropdown-divider"></li>
+      <li>
+        <%= link_to new_admin_billing_invoice_path(shipment_id: @shipment.id), class: "dropdown-item" do %>
+          <i class="fa fa-file-invoice fa-fw"></i> Create invoice
+        <% end %>
+      </li>
+      <% if @shipment.status == "shipped" %>
+        <li>
+          <%= link_to email_confirmation_admin_store_shipment_path(@shipment), class: "dropdown-item", method: :post,
+                      data: { confirm: "Email tracking info to #{@shipment.order.notify_email}?" } do %>
+            <i class="fa fa-envelope fa-fw"></i> Email tracking info
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
 </div>
 
-
-<h2>
-  <i class="fa fa-truck"></i> Shipment #<%= @shipment %>
-</h2>
-
-
-<div>
-  <b>Created: </b> <%= time_ago_in_words(@shipment.created_at) %> ago
-  <% unless @shipment.fulfiller.nil? %>
-    &nbsp; <b>Fulfilled by:</b> <%= link_to @shipment.fulfiller, admin_system_affiliate_path(@shipment.fulfiller) %>
-  <% end %>
-
-  &nbsp; &nbsp; <%= shipment_status(@shipment) %>
+<h2 class="mb-1"><i class="fa fa-truck"></i> Shipment <%= @shipment %></h2>
+<div class="text-body-secondary mb-3 d-flex flex-wrap align-items-center gap-2">
+  <%= shipment_status(@shipment) %>
   <% if @shipment.invoice_amount %>
-    &nbsp; &nbsp; <span class="badge text-bg-danger">invoice: <%= number_to_currency(@shipment.invoice_amount) %></span>
+    <span class="badge text-bg-danger">Invoice <%= number_to_currency(@shipment.invoice_amount) %></span>
   <% end %>
-
   <% if @shipment.paid %>
-    &nbsp; &nbsp; <span class="badge text-bg-success"><i class="fa fa-check"></i> paid</span>
+    <span class="badge text-bg-success"><i class="fa fa-check"></i> Paid</span>
   <% end %>
+  <span>Order <%= link_to @shipment.order_id, admin_store_order_path(@shipment.order_id) %></span>
+  <% unless @shipment.fulfiller.nil? %>
+    <span>· Fulfilled by <%= link_to @shipment.fulfiller, admin_system_affiliate_path(@shipment.fulfiller) %></span>
+  <% end %>
+  <span title="<%= systime @shipment.created_at %>">· Created <%= time_ago_in_words(@shipment.created_at) %> ago</span>
 </div>
 
-<hr style="margin-bottom: 20px;"/>
-
-<div class="row">
-
-  <div class="col-md-4">
-    <div class="card mb-3 border-primary-subtle card-primary">
-      <div class="card-header">Ship From:</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-6 col-xl-4">
+    <div class="card h-100">
+      <div class="card-header">Ship from</div>
       <div class="card-body">
-        <% unless @shipment.ship_from_name.blank? %>
-          <%= @shipment.ship_from_name %><br/>
+        <% if ship_from.any? %>
+          <%= safe_join ship_from, tag.br %>
+        <% else %>
+          <span class="light">Not set</span>
         <% end %>
-        <% unless @shipment.ship_from_company.blank? %>
-          <%= @shipment.ship_from_company %><br/>
-        <% end %>
-        <%= @shipment.ship_from_street1 %><br/>
-        <%= raw @shipment.ship_from_street2 + '<br/>' unless @shipment.ship_from_street2.blank? %>
-        <%= @shipment.ship_from_city %>, <%= @shipment.ship_from_state %> <%= @shipment.ship_from_zip %> <br/>
-        <%= Country.find_country_by_alpha2(@shipment.ship_from_country) %>
       </div>
     </div>
   </div>
-
-  <div class="col-md-4">
-    <div class="card mb-3 border-primary-subtle card-primary">
-      <div class="card-header">Recipient Address:</div>
+  <div class="col-md-6 col-xl-4">
+    <div class="card h-100">
+      <div class="card-header">Ship to</div>
       <div class="card-body">
-        <%= @shipment.recipient_name %><br/>
-        <%= raw @shipment.recipient_company + '<br/>' unless @shipment.recipient_company.blank? %>
-        <%= @shipment.recipient_street1 %><br/>
-        <%= raw @shipment.recipient_street2 + '<br/>' unless @shipment.recipient_street2.blank? %>
-        <%= @shipment.recipient_city %>, <%= @shipment.recipient_state %> <%= @shipment.recipient_zip %> <br/>
-        <%= Country.find_country_by_alpha2(@shipment.recipient_country) %>
+        <% if ship_to.any? %>
+          <%= safe_join ship_to, tag.br %>
+        <% else %>
+          <span class="light">Not set</span>
+        <% end %>
       </div>
     </div>
   </div>
-
-
-  <div class="col-md-4">
-    <table class="table table-sm table-bordered summary">
-      <%= obj_property(@shipment, :seller_cogs) %>
-      <%= obj_property(@shipment, :seller_shipping_fee) %>
-      <%= obj_property(@shipment, :seller_transaction_fee) %>
-      <%= obj_property(@shipment, :fulfiller_external_id) %>
-    </table>
-  </div>
-
-  <% unless @shipment.notes.blank? %>
-    <div class="col-md-4">
-      <div class="card mb-3 border-primary-subtle card-primary">
-        <div class="card-header">Notes:</div>
-        <div class="card-body">
-          <%= @shipment.notes %>
-        </div>
+  <% if seller_rows.any? %>
+    <div class="col-md-6 col-xl-4">
+      <div class="card h-100">
+        <div class="card-header">Seller</div>
+        <table class="table table-sm summary admin-details mb-0">
+          <% seller_rows.each do |attr, label| %>
+            <% v = @shipment.send(attr) %>
+            <%= admin_detail_row label, v.is_a?(Numeric) ? number_to_currency(v) : v %>
+          <% end %>
+        </table>
       </div>
     </div>
   <% end %>
-
+  <% if @shipment.notes.present? %>
+    <div class="col-md-6 col-xl-4">
+      <div class="card h-100">
+        <div class="card-header">Notes</div>
+        <div class="card-body"><%= simple_format @shipment.notes, {}, wrapper_tag: "div" %></div>
+      </div>
+    </div>
+  <% end %>
 </div>
-
 
 <%
   item_count = @shipment.items.select { |x| x.quantity > 0 }.count
-  total_qty = @shipment.items.map(&:quantity).reduce(:+)
+  total_qty = @shipment.items.map(&:quantity).sum
 %>
 
-<div class="row" style="margin-bottom: 20px;">
-  <div class="col-md-12">
-    <h4>Items:</h4>
-    <table class="table table-striped table-sm table-bordered">
+<div class="card mb-3">
+  <div class="card-header">Items</div>
+  <table class="table table-striped table-sm mb-0">
+    <thead>
+    <tr>
+      <th>Item</th>
+      <th>UPC</th>
+      <th>Description</th>
+      <th class="text-end">Qty</th>
+      <th>Status</th>
+    </tr>
+    </thead>
+    <tbody>
+    <% @shipment.items.each do |item|
+      next if item.order_item.nil?
+      product = item.order_item.product %>
       <tr>
-        <th>Item</th>
-        <th>UPC</th>
-        <th>Description</th>
-        <th class="text-end">Ship Qty.</th>
-        <th class="calign">Status</th>
+        <td class="text-nowrap admin-mono small"><%= item.order_item.item_number %></td>
+        <td class="admin-mono small"><%= product.present? ? product.upc : tag.span("Product deleted", class: "text-danger") %></td>
+        <td>
+          <% if product.present? %>
+            <%= link_to product.full_name, admin_store_product_path(item.order_item.product_id) %>
+          <% else %>
+            <%= item.order_item.item_description %>
+          <% end %>
+        </td>
+        <td class="text-end"><%= number_with_delimiter(item.quantity) %></td>
+        <td><%= item.special_status.to_s.humanize %></td>
       </tr>
-      <% @shipment.items.each do |item|
-        next if item.order_item.nil? %>
-        <tr>
-          <td nowrap><%= item.order_item.item_number %></td>
-          <td><%= item.order_item.product.present? ? item.order_item.product.upc : "<span class='text-danger'>- product deleted -</span>".html_safe %></td>
-          <td>
-            <% if item.order_item.product.present? %>
-              <%= link_to item.order_item.product.full_name, admin_store_product_path(item.order_item.product_id) %>
-            <% else %>
-              <%= item.order_item.item_description %>
-            <% end %>
-          </td>
-          <td class="text-end"><%= number_with_delimiter(item.quantity) %></td>
-          <td class="calign"><%= item.special_status %></td>
-        </tr>
-      <% end %>
-      <tr>
-        <th><%= pluralize item_count, "item" %></th>
-        <th class="ralign" colspan="2">Total:</th>
-        <th class="text-end"><%= number_with_delimiter(total_qty) %></th>
-        <th></th>
-      </tr>
-    </table>
-  </div>
+    <% end %>
+    </tbody>
+    <tfoot>
+    <tr>
+      <th colspan="3" class="text-end fw-normal text-body-secondary"><%= pluralize item_count, "item" %></th>
+      <th class="text-end"><%= number_with_delimiter(total_qty) %></th>
+      <th></th>
+    </tr>
+    </tfoot>
+  </table>
 </div>
 
-
 <% if ["void", "shipped"].include?(@shipment.status) %>
-  <div class="row" style="margin-bottom: 30px;">
+  <div class="row g-3 mb-3">
     <div class="col-md-4 d-print-none">
       <% unless @shipment.courier_data.nil? %>
-
         <figure class="watermark">
-          <img width="100%" class="<%= @shipment.status %>" src="<%= label_image_admin_store_shipment_path(@shipment) %>" alt="label image"/>
+          <img width="100%" class="<%= @shipment.status %>" src="<%= label_image_admin_store_shipment_path(@shipment) %>" alt="Shipping label"/>
           <% if @shipment.status == "void" %>
             <figcaption class="watermark-text">VOID</figcaption>
           <% end %>
         </figure>
-
       <% else %>
-        <div style="color: #ccc; font-size: 24px; text-align: center; line-height: 200px; border: solid 1px #ccc;">
-          Shipping Label not available
+        <div class="border rounded h-100 d-flex align-items-center justify-content-center text-body-tertiary p-4" style="min-height: 12rem;">
+          <span><i class="fa fa-receipt"></i> No shipping label</span>
         </div>
       <% end %>
     </div>
 
     <div class="col-md-8">
-      <%= carrier_image @shipment.carrier unless @shipment.carrier.blank? %>
-      <table class="table table-sm table-bordered summary" style="margin-bottom: 10px;">
-        <% unless @shipment.fulfiller.nil? %>
-          <tr>
-            <td class="key">Fulfilled by:</td>
-            <td><%= link_to @shipment.fulfiller, admin_system_affiliate_path(@shipment.fulfiller) %></td>
-          </tr>
-        <% end %>
-        <tr>
-          <td class="key">Order #:</td>
-          <td><%= link_to @shipment.order_id.to_s, admin_store_order_path(@shipment.order_id) %></td>
-        </tr>
-        <%= obj_property @shipment, :external_id %>
-        <%= obj_property @shipment, :external_name %>
-        <tr>
-          <td class="key" width="160">Service Type:</td>
-          <td><%= @shipment.carrier %> <%= @shipment.ship_method %></td>
-        </tr>
-        <tr>
-          <td class="key">Ship Cost:</td>
-          <td><%= number_to_currency(@shipment.ship_cost) %></td>
-        </tr>
-        <% unless @shipment.ship_date.nil? %>
-          <tr>
-            <td class="key">Ship Date:</td>
-            <td><%= @shipment.ship_date.strftime("%Y-%m-%d") %></td>
-          </tr>
-        <% end %>
-        <tr>
-          <td class="key">Tracking:</td>
-          <td>
-            <% unless @shipment.tracking_number.blank? %>
-              <a href="<%= tracking_url(@shipment) %>" target="_new"><%= @shipment.tracking_number %></a>
-            <% else %>
-              n/a
+      <div class="card">
+        <div class="card-header">Shipping</div>
+        <table class="table table-sm summary admin-details mb-0">
+          <%= admin_detail_row "Service", [@shipment.carrier, @shipment.ship_method].compact_blank.join(" ") %>
+          <%= admin_detail_row "Tracking",
+                (@shipment.tracking_number.present? ? link_to(@shipment.tracking_number, tracking_url(@shipment), target: "_blank", rel: "noopener", class: "admin-mono") : nil) %>
+          <%= admin_detail_row "Ship date", fmt_date[@shipment.ship_date] %>
+          <%= admin_detail_row "Ship cost", (number_to_currency(@shipment.ship_cost) if @shipment.ship_cost) %>
+          <% if @shipment.external_id.present? %>
+            <%= admin_detail_row "External ID", tag.span(@shipment.external_id, class: "admin-mono") %>
+          <% end %>
+          <% if @shipment.external_name.present? %>
+            <%= admin_detail_row "External name", @shipment.external_name %>
+          <% end %>
+          <%= admin_detail_row "Package", [@shipment.packaging_type.to_s.humanize.presence,
+                                           (@shipment.package_length.present? && @shipment.packaging_type == "YOUR PACKAGING" ? "#{@shipment.package_length} × #{@shipment.package_width} × #{@shipment.package_height} in" : nil),
+                                           (@shipment.package_weight.present? ? "#{@shipment.package_weight} lb" : nil)].compact.join(" · ") %>
+          <% if @shipment.label_format.present? %>
+            <%= admin_detail_row "Label format", @shipment.label_format %>
+          <% end %>
+        </table>
+        <% unless @shipment.courier_data.nil? %>
+          <div class="card-footer d-flex gap-2">
+            <%= link_to admin_store_shipments_shipping_label_batch_path, class: 'btn btn-sm btn-primary print-link', 'print-format' => 'pdf,zpl,epl2' do %>
+              <i class="fa fa-print"></i> Reprint label
             <% end %>
-          </td>
-        </tr>
-        <tr>
-          <td class="key">Package Type:</td>
-          <td><%= @shipment.packaging_type %></td>
-        </tr>
-        <tr>
-          <td class="key">Weight:</td>
-          <td><%= @shipment.package_weight %> lb.</td>
-        </tr>
-        <% if @shipment.packaging_type == 'YOUR PACKAGING' %>
-          <tr>
-            <td class="key">Dimensions:</td>
-            <td><%= @shipment.package_length %>" x <%= @shipment.package_width %>" x <%= @shipment.package_height %>"
-            </td>
-          </tr>
+            <% if @shipment.status == "shipped" && @shipment.ship_date && @shipment.ship_date > 1.month.ago %>
+              <%= link_to void_label_admin_store_shipment_path(@shipment), method: :post, class: "btn btn-sm btn-outline-danger ms-auto",
+                          data: { confirm: "Void the label for shipment #{@shipment}? The carrier will be asked for a refund.",
+                                  disable_with: "<i class='fa fa-spinner fa-spin'></i> Voiding…" } do %>
+                <i class="fa fa-ban"></i> Void label
+              <% end %>
+            <% end %>
+          </div>
         <% end %>
-        <tr>
-          <td class="key">Label Format:</td>
-          <td><%= @shipment.label_format %></td>
-        </tr>
-      </table>
-
-      <% unless @shipment.courier_data.nil? %>
-        <% if @shipment.status == "shipped" && @shipment.ship_date > 1.month.ago %>
-          <%= link_to "Void Shipment", void_label_admin_store_shipment_path(@shipment), class: "btn btn-sm btn-danger float-end", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> please wait ..."} %>
-        <% end %>
-
-        <%= link_to admin_store_shipments_shipping_label_batch_path, class: 'btn btn-primary print-link', 'print-format' => 'pdf,zpl,epl2' do %>
-          <i class="fa fa-print fa-fw"></i> Reprint Label
-        <% end %>
-      <% end %>
-
+      </div>
     </div>
   </div>
 <% else %>
-
-  <div class="float-end">
+  <div class="d-flex justify-content-end gap-2 mb-3">
     <%= link_to admin_store_easy_post_path(shipment_id: @shipment.id), class: "btn btn-primary" do %>
-      <i class="fa fa-arrow-right"></i> Get Rates and Ship
+      <i class="fa fa-arrow-right"></i> Get rates and ship
     <% end %>
-
-    <form style="display: inline" method="post" action="/admin/store/shipments_update_status?status=shipped">
+    <form method="post" action="/admin/store/shipments_update_status?status=shipped" class="d-inline">
       <input name="authenticity_token" value="<%= form_authenticity_token %>" type="hidden">
       <input type="hidden" name="shipment_id[]" value="<%= @shipment.id %>"/>
-      <button class="btn btn-success"><i class="fa fa-check"></i> Mark as shipped</button>
+      <button class="btn btn-outline-success" data-confirm="Mark shipment <%= @shipment %> as shipped without a label?"><i class="fa fa-check"></i> Mark as shipped</button>
     </form>
   </div>
 <% end %>
 
-
 <div class="row">
-  <div class="col-md-6">
+  <div class="col-lg-8">
     <% if @shipment.inventory_transaction.nil? %>
-      <div class="alert alert-warning">
-        <i class="fa fa-exclamation-triangle"></i> There is no corresponding inventory transaction.
-        <%= link_to "Create one", create_inventory_transaction_admin_store_shipment_path(@shipment) %>
+      <div class="alert alert-warning d-flex align-items-center gap-2">
+        <i class="fa fa-triangle-exclamation"></i>
+        <span>There is no inventory transaction for this shipment.</span>
+        <%= link_to "Create one", create_inventory_transaction_admin_store_shipment_path(@shipment), method: :post,
+                    class: "btn btn-sm btn-outline-secondary ms-auto",
+                    data: { confirm: "Create an inventory transaction that deducts this shipment's items?" } %>
       </div>
     <% else %>
       <%= render partial: 'admin/inventory/inventory_transactions/box', locals: {inventory_transaction: @shipment.inventory_transaction} %>
@@ -300,23 +268,20 @@
   <input type="hidden" name="shipment_id[]" value="<%= @shipment.id %>"/>
 </form>
 
-<div class="light small" style="clear: left;"><br><br>hash: <%= @shipment.items_hash %></div>
+<div class="light small mt-3">Items hash <span class="admin-mono"><%= @shipment.items_hash %></span></div>
 
 
-<% content_for :title do %>
-  Shipment <%= @shipment.order_id %>-<%= @shipment.sequence %>
-<% end %>
+<% content_for :title, "Shipment #{@shipment}" %>
 
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">eCommerce</a></li>
-  <li><%= link_to 'Shipments', admin_store_shipments_path(status: :pending) %></li>
+  <li><%= link_to 'Shipments', admin_store_shipments_path(status: @shipment.status) %></li>
   <li class="active"><%= @shipment %></li>
 <% end %>
 
 
 <% content_for :head do %>
-  <link href="https://fonts.googleapis.com/css?family=Special+Elite&display=swap" rel="stylesheet">
   <style>
       img.void {
           opacity: 0.5;
@@ -338,7 +303,7 @@
           display: block;
           position: absolute;
           color: red;
-          font-family: 'Special Elite', cursive;
+          font-family: ui-monospace, monospace;
           font-size: 5vw;
           width: 100%;
           top: 20%;

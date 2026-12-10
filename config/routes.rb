@@ -174,13 +174,13 @@ Rails.application.routes.draw do
           get 'label'
           get 'print'
           get 'packing_slip'
-          get 'email_invoice'
+          post 'email_invoice'
           get 'invoice'
-          get 'void_label'
-          get 'email_confirmation'
+          post 'void_label'
+          post 'email_confirmation'
           get 'scan'
           post 'scan' => 'shipments#verify_scan'
-          get 'create_inventory_transaction'
+          post 'create_inventory_transaction'
         end
       end
       resources :manifests do 
