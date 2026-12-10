@@ -1,37 +1,88 @@
-<h2><%= @shipping_option.name %></h2>
+<% so = @shipping_option %>
+<h2><i class="fa fa-truck"></i> <%= so.persisted? ? "Edit shipping option #{so.name_was}" : "New shipping option" %></h2>
 <hr/>
 
-<%= simple_form_for [:admin, :store, @shipping_option] do |f| %>
-
+<%= simple_form_for [:admin, :store, so], admin_layout: :vertical, html: { class: "admin-edit admin-edit-narrow" } do |f| %>
   <%= render 'admin/shared/error_messages', object: f.object %>
 
-  <%= f.input :active %>
-  <%= f.input :name %>
-  <%= f.input :base_cost %>
-  <%= f.input :min_order_amount %>
-  <%= f.input :max_order_amount %>
-  <%= f.input :add_product_attribute %>
-  <%= f.input :international_surcharge %>
-  <%= f.input :description, input_html: {rows: 3} %>
-
-  <div>
-    <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+  <div class="card mb-4">
+    <div class="card-header">Shipping option</div>
+    <div class="card-body row g-3">
+      <%= f.input :name, hint: "Shown as the order's shipping method", input_html: { placeholder: "e.g. Standard Shipping" },
+                  wrapper_html: { class: "col-12 mb-0" } %>
+      <%= f.input :description, input_html: { rows: 2 }, wrapper_html: { class: "col-12 mb-0" } %>
+      <div class="col-12">
+        <div class="form-check mb-0">
+          <%= f.check_box :active, class: "form-check-input" %>
+          <%= f.label :active, "Active", class: "form-check-label" %>
+        </div>
+      </div>
+    </div>
   </div>
 
+  <div class="card mb-4">
+    <div class="card-header">Cost and order range</div>
+    <div class="card-body row g-3">
+      <% [[:base_cost, "Shipping cost"], [:min_order_amount, "Order subtotal from"], [:max_order_amount, "Order subtotal up to"]].each do |attr, label| %>
+        <%= f.input attr, label: label, required: true, wrapper_html: { class: "col-sm-4 mb-0" } do %>
+          <div class="input-group">
+            <span class="input-group-text">$</span>
+            <%= f.number_field attr, step: "0.01", min: 0, required: true,
+                               value: (format("%.2f", so.send(attr)) unless so.send(attr).nil?),
+                               class: "form-control text-end#{' is-invalid' if so.errors[attr].any?}" %>
+          </div>
+        <% end %>
+      <% end %>
+      <div class="col-12 form-text mt-2">
+        At checkout, the cheapest active option whose range includes the order subtotal is applied.
+      </div>
+    </div>
+  </div>
+
+  <% others = ShippingOption.where(domain_id: so.domain_id || cookies[:domain_id]).where.not(id: so.id).order(:min_order_amount) %>
+  <% if others.any? %>
+    <div class="card mb-4">
+      <div class="card-header">Other options for this store</div>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Name</th><th class="text-end">Cost</th><th class="text-end">Subtotal range</th><th></th></tr></thead>
+        <tbody>
+        <% others.each do |o| %>
+          <tr class="<%= 'text-body-secondary' unless o.active %>">
+            <td><%= link_to o.name, edit_admin_store_shipping_option_path(o) %></td>
+            <td class="text-end"><%= number_to_currency o.base_cost %></td>
+            <td class="text-end"><%= number_to_currency o.min_order_amount %> – <%= number_to_currency o.max_order_amount %></td>
+            <td class="text-end"><% unless o.active %><span class="badge text-bg-secondary">Inactive</span><% end %></td>
+          </tr>
+        <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+
+  <div class="card mb-4">
+    <div class="card-header">Other fields <span class="small text-body-secondary fw-normal">— stored, but not used by checkout</span></div>
+    <div class="card-body row g-3">
+      <%= f.input :add_product_attribute, wrapper_html: { class: "col-sm-8 mb-0" } %>
+      <div class="col-sm-4 d-flex align-items-end">
+        <div class="form-check mb-2">
+          <%= f.check_box :international_surcharge, class: "form-check-input" %>
+          <%= f.label :international_surcharge, "International surcharge", class: "form-check-label" %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex align-items-center gap-3">
+    <%= button_tag "Save shipping option", class: "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Saving…"} %>
+    <%= link_to "Cancel", admin_store_shipping_options_path, class: "btn btn-link text-body-secondary" %>
+  </div>
 <% end %>
 
 
-
-<%= content_for :title do %>
-  Shipping Options: <%= @shipping_option.name %>
-<% end %>
-
-
-
-
+<% content_for :title, so.persisted? ? "Shipping option #{so.name_was}" : "New shipping option" %>
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">eCommerce</a></li>
-  <li><%= link_to "Shipping Options", admin_store_shipping_options_path %></li>
-  <li class="active"><%= @shipping_option.name %></li>
+  <li><%= link_to "Shipping options", admin_store_shipping_options_path %></li>
+  <li class="active"><%= so.persisted? ? so.name_was : "New" %></li>
 <% end %>

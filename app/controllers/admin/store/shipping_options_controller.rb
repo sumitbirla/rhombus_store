@@ -10,7 +10,7 @@ class Admin::Store::ShippingOptionsController < Admin::BaseController
   end
 
   def new
-    @shipping_option = ShippingOption.new name: 'New shipping_option'
+    @shipping_option = ShippingOption.new(active: true)
     render 'edit'
   end
 
@@ -53,6 +53,7 @@ class Admin::Store::ShippingOptionsController < Admin::BaseController
   private
 
   def shipping_option_params
-    params.require(:shipping_option).permit!
+    params.require(:shipping_option).permit(:name, :active, :base_cost, :min_order_amount, :max_order_amount,
+                                            :add_product_attribute, :international_surcharge, :description)
   end
 end

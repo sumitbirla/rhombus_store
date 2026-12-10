@@ -21,7 +21,7 @@
       <td><%= number_to_currency(option.base_cost) %></td>
       <td><%= number_to_currency(option.min_order_amount) %></td>
       <td><%= number_to_currency(option.max_order_amount) %></td>
-      <td><%= number_to_currency(option.international_surcharge) %></td>
+      <td><%= option.international_surcharge ? "Yes" : tag.span("—", class: "light") %></td>
       <td>
         <% if option.active %>
           <span class="badge text-bg-success">active</span>
