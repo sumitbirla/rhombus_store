@@ -1,17 +1,24 @@
-<% loc = inventory_location %>
+<% loc = inventory_location
+   stock ||= {}; skus ||= {}; used ||= nil
+   units = stock[loc.id].to_i %>
 <tr>
-  <td><%= loc.name %></td>
+  <td class="fw-semibold"><%= link_to loc.name, edit_admin_inventory_inventory_location_path(loc), class: "text-body" %></td>
   <td><%= inventory_location_dimensions(loc) %></td>
   <td class="text-center"><%= tick loc.large_box %></td>
   <td class="text-center"><%= tick loc.heavy_box %></td>
   <td class="text-center"><%= tick loc.holding_area %></td>
   <td class="text-center"><%= tick loc.usable %></td>
-  <td class="text-center">0</td>
+  <td class="text-end"><%= skus[loc.id].to_i > 0 ? number_with_delimiter(skus[loc.id]) : tag.span("0", class: "light") %></td>
+  <td class="text-end <%= 'text-danger fw-semibold' if units < 0 %>" <%= 'title="Negative stock"'.html_safe if units < 0 %>><%= units != 0 ? number_with_delimiter(units) : tag.span("0", class: "light") %></td>
   <td class="actions">
-    <%= link_to "edit", edit_admin_inventory_inventory_location_path(loc) %> &nbsp;
-    <%= link_to "delete",
-                {action: "destroy", id: loc.id},
-                method: :delete,
-                data: {confirm: "Are you sure?"} %>
+    <%= link_to "edit", edit_admin_inventory_inventory_location_path(loc) %>
+    <% if used && used.include?(loc.id) %>
+      <span class="text-body-tertiary" title="Inventory records use this location, so it can't be deleted"><i class="fa fa-lock"></i></span>
+    <% else %>
+      <%= link_to "delete",
+                  {action: "destroy", id: loc.id},
+                  method: :delete,
+                  data: {confirm: "Delete location #{loc.name}?"} %>
+    <% end %>
   </td>
 </tr>
