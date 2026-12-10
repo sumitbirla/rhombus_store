@@ -1,57 +1,58 @@
-<style>
-    tfoot td {
-        font-weight: bold;
-    }
-</style>
-<form action="" method="get" class="float-end">
-  Date range: &nbsp;
-  <input type="text" class="date-field" name="start_date" value="<%= @start_date %>" style="width: 120px;"/> &nbsp;
-  to &nbsp;
-  <input type="text" class="date-field" name="end_date" value="<%= @end_date %>" style="width: 120px;"/>
+<h2><i class="fas fa-tachometer-alt"></i> Dropshipper Performance</h2>
+<hr>
+
+<form action="" method="get" class="d-flex flex-wrap gap-2 align-items-center mb-3">
+  Date range:
+  <input type="text" class="date-field" name="start_date" value="<%= @start_date %>">
+  to
+  <input type="text" class="date-field" name="end_date" value="<%= @end_date %>">
   <button class="btn btn-success btn-sm">Filter</button>
 </form>
 
-<h2><i class="fas fa-tachometer-alt"></i> Dropshipper Performance</h2>
-<hr>
-<h4><i class="far fa-clock"></i> <%= Date.parse(@start_date).strftime("%d-%^b-%Y") %> &nbsp; &rarr; &nbsp;
-  <%= Date.parse(@end_date).strftime("%d-%^b-%Y") %></h4>
-
-<table class="table table-bordered table-hover table-sm w-100" id="dropship-performance-table" data-sortable>
+<div class="table-responsive">
+<table class="table table-striped table-sm" data-sortable>
   <thead>
   <tr>
-    <th>Affiliate</th>
-    <th class="text-center">Total Orders</th>
-    <th class="text-center">Shipped</th>
-    <th class="text-center">Cancelled</th>
-    <th class="text-center">Avg. Tracking Delay</th>
-    <th class="text-center">Total COGS</th>
+    <th>Fulfiller</th>
+    <th class="text-end">Shipments</th>
+    <th class="text-end">Shipped</th>
+    <th class="text-end">Cancelled</th>
+    <th class="text-end" title="Average days from shipment created to its ship date">Avg. days to ship</th>
+    <th class="text-end" title="Share of shipments with a ship date that shipped within 2 days of being created">Shipped in ≤ 2 days</th>
+    <th class="text-end" title="Item quantity × order unit price, for the items in these shipments">Item value</th>
   </tr>
   </thead>
   <tbody>
-  <% @dropshippers.each do |aff|
-    base_query = Shipment.where(fulfilled_by_id: aff.id)
-        .where("store_shipments.created_at > ?", @start_date)
-        .where("store_shipments.created_at <= ?", @end_date)
-
-    total_orders = base_query.count
-
-    next if total_orders < 10
-    shipped_orders = base_query.where(status: :shipped).count
-    cancelled_orders = base_query.where(status: :cancelled).count
-    tracking_delay_days = base_query.average("DATEDIFF(store_shipments.tracking_uploaded_at, store_shipments.created_at)")
-    total_cogs = base_query.joins(:order).sum("store_orders.subtotal")
-  %>
-  <tr>
-    <td><%= aff.name %></td>
-    <td class="text-end"><%= number_with_delimiter(total_orders) %></td>
-    <td class="text-end"><%= number_with_delimiter(shipped_orders) %></td>
-    <td class="text-end"><%= number_with_delimiter(cancelled_orders) %></td>
-    <td class="text-end"><%= pluralize((tracking_delay_days.presence || 0).round, "day") %></td>
-    <td class="text-end"><%= number_to_currency(total_cogs) %></td>
-  </tr>
+  <% @dropshippers.each do |r|
+    n = r["shipments"].to_i
+    cancelled = r["cancelled"].to_i
+    dated = r["dated"].to_i %>
+    <tr>
+      <td><%= link_to r["name"], admin_store_shipments_path(fulfilled_by_id: r["affiliate_id"]) %></td>
+      <td class="text-end"><%= number_with_delimiter n %></td>
+      <td class="text-end"><%= number_with_delimiter r["shipped"].to_i %></td>
+      <td class="text-end <%= 'text-danger' if cancelled > 0 && cancelled * 20 >= n %>" data-sort-value="<%= cancelled %>">
+        <%= number_with_delimiter cancelled %>
+        <span class="small text-body-secondary">(<%= number_to_percentage(100.0 * cancelled / n, precision: 1) %>)</span>
+      </td>
+      <td class="text-end" data-sort-value="<%= r["ship_days"].to_f %>"><%= r["ship_days"] ? number_with_precision(r["ship_days"], precision: 1) : "—" %></td>
+      <td class="text-end" data-sort-value="<%= dated.zero? ? -1 : r["shipped_in_2_days"].to_f / dated %>"><%= dated.zero? ? "—" : number_to_percentage(100.0 * r["shipped_in_2_days"].to_i / dated, precision: 0) %></td>
+      <td class="text-end" data-sort-value="<%= r["item_value"].to_f %>"><%= number_to_currency r["item_value"] %></td>
+    </tr>
+  <% end %>
+  <% if @dropshippers.empty? %>
+    <tr><td colspan="7" class="text-body-secondary">No fulfiller had <%= @min_shipments %> or more shipments between <%= @start_date %> and <%= @end_date %>.</td></tr>
   <% end %>
   </tbody>
 </table>
+</div>
+<p class="small text-body-secondary">
+  Shipments created in the date range. Days to ship use each shipment's ship date. Cancelled is in red at 5% or more.
+  <% if @small.any? %>
+    Not shown, with fewer than <%= @min_shipments %> shipments:
+    <%= safe_join(@small.map { |r| "#{r['name']} (#{r['shipments']})" }, ", ") %>.
+  <% end %>
+</p>
 
 
 <% content_for :title, "Dropshipper Performance" %>
@@ -61,4 +62,3 @@
   <li><%= link_to "Reports", admin_store_reports_path %></li>
   <li class="active">Dropshipper Performance</li>
 <% end %>
-

@@ -366,10 +366,39 @@ class Admin::Store::ReportsController < Admin::BaseController
   end
 
   # Report showing how each dropshipper is performing
+  # Per fulfiller, for shipments created in the date range: how many, how
+  # many shipped or cancelled, days from created to ship_date (tracking_uploaded_at
+  # is a flat created_at + 48h on almost every row, so it says nothing; ship
+  # dates before creation or a year after are ignored as bad data), and the
+  # value of the items in those shipments (item quantity x order unit price,
+  # so items another fulfiller ships from the same order aren't included).
   def dropshipper_performance
-    @dropshippers = Affiliate.where(id: Shipment.distinct(:fulfilled_by_id).pluck(:fulfilled_by_id))
-        .select(:id, :name)
-        .order(:name)
+    @min_shipments = 10
+    sql = <<-EOF
+      select shp.fulfilled_by_id as affiliate_id, aff.name,
+             count(*) as shipments,
+             sum(shp.status = 'shipped') as shipped,
+             sum(shp.status = 'cancelled') as cancelled,
+             avg(case when datediff(shp.ship_date, date(shp.created_at)) between 0 and 365
+                      then datediff(shp.ship_date, date(shp.created_at)) end) as ship_days,
+             sum(datediff(shp.ship_date, date(shp.created_at)) between 0 and 2) as shipped_in_2_days,
+             sum(datediff(shp.ship_date, date(shp.created_at)) between 0 and 365) as dated,
+             coalesce(sum(items.value), 0) as item_value
+      from store_shipments shp
+      join core_affiliates aff on aff.id = shp.fulfilled_by_id
+      left join (
+        select si.shipment_id, sum(si.quantity * oi.unit_price) as value
+        from store_shipment_items si
+        join store_order_items oi on oi.id = si.order_item_id
+        group by si.shipment_id
+      ) items on items.shipment_id = shp.id
+      where shp.created_at > '#{@start_date}' and shp.created_at <= '#{@end_date}'
+      group by shp.fulfilled_by_id, aff.name
+      order by shipments desc
+    EOF
+
+    rows = ActiveRecord::Base.connection.select_all(sql).to_a
+    @dropshippers, @small = rows.partition { |r| r["shipments"].to_i >= @min_shipments }
   end
 
   # Set default parameters for all reports. Date range defaults to the last year.
