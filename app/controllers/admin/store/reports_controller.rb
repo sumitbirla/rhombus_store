@@ -128,21 +128,59 @@ class Admin::Store::ReportsController < Admin::BaseController
   end
 
   # Number of orders places each day in the given date range
+  # Orders shipped per day (by shipment date). An order shipped in several
+  # packages on one day counts once, with its total counted once.
   def daily_sales
     sql = <<-EOF
-      select date(shp.created_at), count(*), sum(o.total)
-      from store_shipments shp
-      join store_orders o on o.id = shp.order_id
-      where shp.created_at > '#{@start_date}' and shp.created_at < '#{@end_date}'
-      and o.sales_channel LIKE '#{@selected_channel}'
-      #{"and shp.fulfilled_by_id=#{params[:affiliate_id].to_i}" if params[:affiliate_id].present?}
-      group by date(shp.created_at)
-      order by date(shp.created_at) desc;
+      select d.day, count(*) as orders, sum(d.total) as revenue, sum(d.shipments) as shipments
+      from (
+        select date(shp.created_at) as day, o.id, o.total, count(*) as shipments
+        from store_shipments shp
+        join store_orders o on o.id = shp.order_id
+        where shp.created_at > '#{@start_date}' and shp.created_at < '#{@end_date}'
+        and o.sales_channel LIKE '#{@selected_channel}'
+        #{"and shp.fulfilled_by_id=#{params[:affiliate_id].to_i}" if params[:affiliate_id].present?}
+        group by date(shp.created_at), o.id, o.total
+      ) d
+      group by d.day
+      order by d.day desc
     EOF
 
-    @data = []
-    ActiveRecord::Base.connection.execute(sql).each { |row| @data << row }
+    @data = ActiveRecord::Base.connection.select_all(sql).to_a
+    @chart = daily_sales_chart(@data)
   end
+
+  # Zero-filled buckets across the whole date range, so quiet stretches show
+  # as zero instead of being skipped: days up to ~3 months, then weeks up to
+  # 2 years, then months.
+  def daily_sales_chart(rows)
+    from = Date.parse(@start_date)
+    to = [Date.parse(@end_date) - 1, Date.today].min
+    to = from if to < from
+    span = (to - from).to_i
+    unit, key, label =
+      if span <= 92 then [:day, ->(d) { d }, ->(d) { d.strftime("%b %-d") }]
+      elsif span <= 731 then [:week, ->(d) { d.beginning_of_week }, ->(d) { "Week of #{d.strftime('%b %-d, %Y')}" }]
+      else [:month, ->(d) { d.beginning_of_month }, ->(d) { d.strftime("%b %Y") }]
+      end
+
+    buckets = {}
+    d = key.(from)
+    while d <= to
+      buckets[d] = [0, 0.0]
+      d = unit == :day ? d + 1 : (unit == :week ? d + 7 : d.next_month)
+    end
+    rows.each do |r|
+      k = key.(r["day"].to_date)
+      next unless buckets[k]
+      buckets[k][0] += r["orders"].to_i
+      buckets[k][1] += r["revenue"].to_f
+    end
+
+    { unit: unit, labels: buckets.keys.map(&label),
+      orders: buckets.values.map(&:first), revenue: buckets.values.map { |v| v[1].round(2) } }
+  end
+  private :daily_sales_chart
 
   # Number of orders places each month in the given date range
   def monthly_sales

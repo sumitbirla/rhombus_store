@@ -1,44 +1,68 @@
+<%
+  total_orders = @data.sum { |r| r["orders"].to_i }
+  total_revenue = @data.sum { |r| r["revenue"].to_f }
+  total_shipments = @data.sum { |r| r["shipments"].to_i }
+%>
 <h2><i class="fa fa-chart-line"></i> Daily Sales</h2>
 <hr>
 <%= render 'admin/shared/report_filter' %>
-<% chart_rows = @data.sort_by { |row| row[0].to_datetime } %>
-<div class="card mb-4">
-  <div class="card-body">
-    <div class="sales-chart" data-controller="sales-chart" data-sales-chart-style-value="lines"
-         data-sales-chart-labels-value="<%= chart_rows.map { |row| row[0].strftime('%b %-d') }.to_json %>"
-         data-sales-chart-orders-value="<%= chart_rows.map { |row| row[1].to_i }.to_json %>"
-         data-sales-chart-revenue-value="<%= chart_rows.map { |row| row[2].to_f.round(2) }.to_json %>"></div>
-  </div>
+
+<div class="row g-3 mb-3">
+  <% [["Revenue", number_to_currency(total_revenue)], ["Orders shipped", number_with_delimiter(total_orders)],
+      ["Average order", total_orders.zero? ? "—" : number_to_currency(total_revenue / total_orders)],
+      ["Days with shipments", number_with_delimiter(@data.size)]].each do |label, value| %>
+    <div class="col-6 col-md-3">
+      <div class="card"><div class="card-body py-2">
+        <div class="small text-body-secondary"><%= label %></div>
+        <div class="fs-5 fw-semibold"><%= value %></div>
+      </div></div>
+    </div>
+  <% end %>
 </div>
 
-<%
-  qty_total = 0
-  amount_total = 0.0
-%>
+<% if @data.any? %>
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="small text-body-secondary mb-1">By <%= @chart[:unit] %></div>
+      <div class="sales-chart" data-controller="sales-chart" data-sales-chart-style-value="<%= @chart[:unit] == :day ? 'lines' : 'bars' %>"
+           data-sales-chart-labels-value="<%= @chart[:labels].to_json %>"
+           data-sales-chart-orders-value="<%= @chart[:orders].to_json %>"
+           data-sales-chart-revenue-value="<%= @chart[:revenue].to_json %>"></div>
+    </div>
+  </div>
+<% end %>
 
-<table class="table table-striped">
+<table class="table table-striped table-sm">
+  <thead>
   <tr>
     <th>Date</th>
-    <th>Day</th>
-    <th class="ralign">Orders</th>
-    <th class="ralign">Revenue</th>
+    <th class="text-end">Orders</th>
+    <th class="text-end" title="Packages shipped that day for these orders">Shipments</th>
+    <th class="text-end">Revenue</th>
   </tr>
-  <% @data.each do |row|
-    qty_total += row[1]
-    amount_total += row[2] %>
+  </thead>
+  <tbody>
+  <% @data.each do |row| %>
     <tr>
-      <td><%= row[0].strftime("%d-%^b-%Y") %></td>
-      <td><%= row[0].strftime("%^a") %></td>
-      <td class="ralign"><%= number_with_delimiter(row[1]) %></td>
-      <td class="ralign"><%= number_to_currency(row[2]) %></td>
+      <td class="text-nowrap"><%= row["day"].to_date.strftime("%a, %b %-d, %Y") %></td>
+      <td class="text-end"><%= number_with_delimiter row["orders"] %></td>
+      <td class="text-end text-body-secondary"><%= number_with_delimiter row["shipments"] %></td>
+      <td class="text-end"><%= number_to_currency row["revenue"] %></td>
     </tr>
   <% end %>
-  <tr>
-    <td colspan="2"></td>
-    <td class="ralign"><b><%= number_with_delimiter(qty_total) %></b></td>
-    <td class="ralign"><b><%= number_to_currency(amount_total) %></b></td>
-  </tr>
+  <% if @data.empty? %>
+    <tr><td colspan="4" class="text-body-secondary">Nothing shipped between <%= @start_date %> and <%= @end_date %>.</td></tr>
+  <% else %>
+    <tr class="fw-semibold">
+      <td>Total</td>
+      <td class="text-end"><%= number_with_delimiter total_orders %></td>
+      <td class="text-end text-body-secondary"><%= number_with_delimiter total_shipments %></td>
+      <td class="text-end"><%= number_to_currency total_revenue %></td>
+    </tr>
+  <% end %>
+  </tbody>
 </table>
+<p class="small text-body-secondary">Orders by the day they shipped. An order sent in several packages on one day counts once; revenue is the order total. The Affiliate filter matches the fulfiller of the shipment.</p>
 
 
 <% content_for :title, "Daily Sales" %>
