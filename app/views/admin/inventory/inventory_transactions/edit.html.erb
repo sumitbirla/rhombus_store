@@ -1,95 +1,111 @@
-<% dropshippers = Affiliate.joins(:categories).order(:name).where(active: true).where("core_categories.slug IN ('dropshippers', 'suppliers')") %>
+<%
+  dropshippers = Affiliate.joins(:categories).order(:name).where(active: true)
+                          .where("core_categories.slug IN ('dropshippers', 'suppliers')").distinct
+  locations = InventoryLocation.order(:name).to_a
+  products = Product.where(item_number: @transaction.items.map(&:sku).compact_blank).index_by(&:item_number)
+%>
 
-<h2><i class="fa fa-boxes"></i>&nbsp; Transaction #<%= @transaction.id %></h2>
+<h2><i class="fa fa-boxes-stacked"></i>
+  <%= @transaction.persisted? ? "Edit transaction ##{@transaction.id}" : "New inventory transaction" %>
+</h2>
 <hr>
 
-<%= simple_form_for [:admin, :inventory, @transaction] do |f| %>
-
+<%= simple_form_for [:admin, :inventory, @transaction], admin_layout: :vertical, html: { class: "admin-edit" } do |f| %>
   <%= render 'admin/shared/error_messages', object: f.object %>
 
-  <div class="row">
-
-    <div class="col-md-6">
-      <%= f.input :external_id %>
-      <%= f.input :affiliate_id, collection: dropshippers %>
-      <%= f.input :notes, placeholder: 'Notes...', style: "width: 100%; height: 80px;" %>
-      <%= f.input :bulk_import %>
-      <%= f.input :archived %>
+  <div class="row g-4 mb-4">
+    <div class="col-lg-8">
+      <div class="card h-100">
+        <div class="card-header">Details</div>
+        <div class="card-body row g-3">
+          <%= f.input :external_id, label: "External ID", hint: "Blank for a manual adjustment",
+                      wrapper_html: { class: "col-sm-6 mb-0" } %>
+          <%= f.input :affiliate_id, label: "Supplier / dropshipper", collection: dropshippers,
+                      wrapper_html: { class: "col-sm-6 mb-0" } %>
+          <%= f.input :notes, input_html: { rows: 2 }, wrapper_html: { class: "col-12 mb-0" } %>
+          <div class="col-12 d-flex gap-4">
+            <%= f.input :bulk_import, label: "Bulk import", wrapper_html: { class: "mb-0" } %>
+            <%= f.input :archived, wrapper_html: { class: "mb-0" } %>
+          </div>
+        </div>
+      </div>
     </div>
-
-    <div class="col-md-6">
-      <table class="table table-bordered table-sm summary">
-        <tr>
-          <td class="key">External ID:</td>
-          <td><%= @transaction.external_id.presence || 'manual' %></td>
-        </tr>
-        <% unless @transaction.created_at.nil? %>
-          <tr class="key">
-            <td>Transaction time:</td>
-            <td><%= systime @transaction.created_at %></td>
-          </tr>
-        <% end %>
-        <tr>
-          <td class="key">Created by:</td>
-          <td><%= @transaction.responsible_party.presence || '- system -' %></td>
-        </tr>
-      </table>
-    </div>
+    <% if @transaction.persisted? %>
+      <div class="col-lg-4">
+        <div class="card h-100">
+          <div class="card-header">Record</div>
+          <table class="table table-sm summary admin-details mb-0">
+            <%= admin_detail_row "Created", systime(@transaction.created_at) %>
+            <%= admin_detail_row "Created by", @transaction.responsible_party, placeholder: "System" %>
+            <%= admin_detail_row "Items", number_with_delimiter(@transaction.items.count { |i| i.persisted? }) %>
+          </table>
+        </div>
+      </div>
+    <% end %>
   </div>
 
-
-  <div class="card mb-3 border-info-subtle card-info">
-    <div class="card-header">
-      <button type="submit" name="add_more_items" value="<%= @transaction.items.length %>" class="btn btn-link btn-sm p-0 float-end" formnovalidate>+ add more items</button>
+  <div class="card mb-4">
+    <div class="card-header d-flex align-items-center">
       Items
+      <button type="submit" name="add_more_items" value="<%= @transaction.items.length %>"
+              class="btn btn-link btn-sm p-0 ms-auto" formnovalidate title="Adds 5 empty rows (nothing is saved)">
+        <i class="fa fa-plus"></i> Add rows
+      </button>
     </div>
-    <div class="card-body">
-      <table class="table" data-controller="store--item-lookup"
-             data-store--item-lookup-fields-value="<%= { description: '.item-desc' }.to_json %>">
+    <table class="table table-sm mb-0 align-middle" data-controller="store--item-lookup"
+           data-store--item-lookup-fields-value="<%= { description: '.item-desc' }.to_json %>">
+      <thead>
+      <tr>
+        <th style="width: 12rem;">SKU / UPC</th>
+        <th>Description</th>
+        <th class="text-end" style="width: 7rem;">Quantity</th>
+        <th style="width: 12rem;">Location</th>
+        <th style="width: 9rem;">Lot</th>
+        <th style="width: 6rem;">Expires</th>
+        <th style="width: 2rem;"></th>
+      </tr>
+      </thead>
+      <tbody>
+      <%= f.simple_fields_for :items do |itemf| %>
+        <% item = @transaction.items[itemf.index]; p = products[item.sku] %>
         <tr>
-          <th>SKU / UPC</th>
-          <th>Description</th>
-          <th>Quantity</th>
-          <th>Location</th>
-          <th>Lot #</th>
-          <th>Expiration</th>
-          <th></th>
+          <td><%= itemf.text_field :sku, class: "item-id form-control form-control-sm admin-mono", placeholder: 'Item # or UPC',
+                                   aria: { label: "SKU or UPC" },
+                                   data: { action: "change->store--item-lookup#lookup keydown.enter->store--item-lookup#enter" } %></td>
+          <td class="item-desc small"><%= p&.name_with_option %></td>
+          <td><%= itemf.number_field :quantity, class: "form-control form-control-sm text-end qty", aria: { label: "Quantity" },
+                                     title: "Negative to remove stock" %></td>
+          <td><%= itemf.collection_select :inventory_location_id, locations, :id, :name, { include_blank: "—" },
+                                          class: "form-select form-select-sm", aria: { label: "Location" } %></td>
+          <td><%= itemf.text_field :lot, class: "form-control form-control-sm", aria: { label: "Lot" } %></td>
+          <td><%= itemf.text_field :expiration, class: "form-control form-control-sm text-center", placeholder: 'YYMM',
+                                   aria: { label: "Expiration (YYMM)" } %></td>
+          <td class="text-end">
+            <a href="#" class="text-body-secondary" data-remove-row title="Remove row" aria-label="Remove row"><i class="fa fa-times"></i></a>
+            <%= itemf.hidden_field :_destroy, class: 'destroy' %>
+          </td>
         </tr>
-        <%= f.simple_fields_for :items do |itemf| %>
-          <%
-            item = @transaction.items[itemf.index]
-            p = Product.find_by(item_number: item.sku) unless item.sku.blank?
-          %>
-          <tr>
-            <td><%= itemf.input_field :sku, class: "item-id", placeholder: 'Item # or UPC', data: { action: "change->store--item-lookup#lookup keydown.enter->store--item-lookup#enter" } %></td>
-            <td class="item-desc"><%= p.name_with_option unless p.nil? %></td>
-            <td><%= itemf.input_field :quantity, class: "text-end qty" %></td>
-            <td><%= itemf.input_field :inventory_location_id, collection: InventoryLocation.order(:name) %></td>
-            <td><%= itemf.input_field :lot %></td>
-            <td><%= itemf.input_field :expiration, class: "text-center", placeholder: 'YYMM' %></td>
-            <td>
-              <a href="#" class="text-body-secondary" data-remove-row title="Remove"><i class="fa fa-times"></i></a>
-              <%= itemf.hidden_field :_destroy, class: 'destroy' %>
-            </td>
-          </tr>
-        <% end %>
-      </table>
-    </div>
+      <% end %>
+      </tbody>
+    </table>
+    <div class="card-footer small text-body-secondary">Positive quantities add stock, negative quantities remove it.</div>
   </div>
 
-  <div>
-    <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+  <div class="d-flex align-items-center gap-3">
+    <%= button_tag "Save transaction", class: "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Saving…"} %>
+    <%= link_to "Cancel", admin_inventory_inventory_transactions_path, class: "btn btn-link text-body-secondary" %>
   </div>
-
 <% end %>
 
 
-<%= content_for :title do %>
-  Inventory Transaction: <%= @transaction.id %>
-<% end %>
+<% content_for :title, @transaction.persisted? ? "Inventory transaction #{@transaction.id}" : "New inventory transaction" %>
 
 <% content_for :breadcrumbs do %>
-  <li><a href="#">Invenotry</a></li>
-  <li><%= link_to "Inventory Transactions", admin_inventory_inventory_transactions_path %></li>
-  <li class="active">edit</li>
+  <li><a href="#">Inventory</a></li>
+  <li><%= link_to "Transactions", admin_inventory_inventory_transactions_path %></li>
+  <% if @transaction.persisted? %>
+    <li class="active">#<%= @transaction.id %></li>
+  <% else %>
+    <li class="active">New</li>
+  <% end %>
 <% end %>
