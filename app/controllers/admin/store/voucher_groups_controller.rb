@@ -11,7 +11,7 @@ class Admin::Store::VoucherGroupsController < Admin::BaseController
   end
 
   def new
-    @voucher_group = authorize VoucherGroup.new(name: 'New voucher group')
+    @voucher_group = authorize VoucherGroup.new
     render 'edit'
   end
 
@@ -19,7 +19,7 @@ class Admin::Store::VoucherGroupsController < Admin::BaseController
     @voucher_group = authorize VoucherGroup.new(voucher_group_params)
 
     if @voucher_group.save
-      redirect_to action: 'index', notice: 'VoucherGroup was successfully created.'
+      redirect_to admin_store_voucher_group_path(@voucher_group), notice: "Voucher group created. Generate its codes below."
     else
       render 'edit'
     end
@@ -37,7 +37,7 @@ class Admin::Store::VoucherGroupsController < Admin::BaseController
     @voucher_group = authorize VoucherGroup.find(params[:id])
 
     if @voucher_group.update(voucher_group_params)
-      redirect_to action: 'index', notice: 'VoucherGroup was successfully updated.'
+      redirect_to admin_store_voucher_group_path(@voucher_group), notice: "Voucher group saved."
     else
       render 'edit'
     end
@@ -46,7 +46,7 @@ class Admin::Store::VoucherGroupsController < Admin::BaseController
   def destroy
     @voucher_group = authorize VoucherGroup.find(params[:id])
     @voucher_group.destroy
-    redirect_to action: 'index', notice: 'VoucherGroup has been deleted.'
+    redirect_to admin_store_voucher_groups_path, notice: "Voucher group deleted."
   end
 
   def create_vouchers
@@ -67,7 +67,7 @@ class Admin::Store::VoucherGroupsController < Admin::BaseController
   private
 
   def voucher_group_params
-    params.require(:voucher_group).permit!
+    params.require(:voucher_group).permit(:name, :value, :expires)
   end
 
 end

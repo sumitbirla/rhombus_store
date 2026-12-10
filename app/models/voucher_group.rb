@@ -15,6 +15,10 @@ class VoucherGroup < ActiveRecord::Base
   self.table_name = "store_voucher_groups"
   has_many :vouchers
 
+  validates :name, presence: true
+  validates :value, presence: true, numericality: { greater_than: 0, allow_nil: true }
+  validates :expires, presence: true
+
   # PUNDIT
   def self.policy_class
     ApplicationPolicy

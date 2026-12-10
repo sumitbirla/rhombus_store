@@ -1,29 +1,51 @@
-<h2><%= @voucher_group.name %></h2>
+<% vg = @voucher_group %>
+<h2><i class="fa fa-ticket"></i> <%= vg.persisted? ? "Edit #{vg.name_was}" : "New voucher group" %></h2>
 <hr/>
 
-<%= simple_form_for [:admin, :store, @voucher_group], html: {class: 'col-md-6'} do |f| %>
-
+<%= simple_form_for [:admin, :store, vg], admin_layout: :vertical, html: { class: "admin-edit admin-edit-narrow" } do |f| %>
   <%= render 'admin/shared/error_messages', object: f.object %>
 
-  <%= f.input :name %>
-  <%= f.input :value %>
-  <%= f.input :expires, as: :datetimepicker %>
+  <div class="card mb-4">
+    <div class="card-header">Voucher group</div>
+    <div class="card-body row g-3">
+      <%= f.input :name, input_html: { placeholder: "e.g. Holiday 2026 gift cards" }, wrapper_html: { class: "col-12 mb-0" } %>
+      <%= f.input :value, label: "Value per voucher", wrapper_html: { class: "col-sm-5 mb-0" } do %>
+        <div class="input-group">
+          <span class="input-group-text">$</span>
+          <%= f.number_field :value, step: "0.01", min: "0.01", required: true,
+                             value: (format("%.2f", vg.value) if vg.value),
+                             class: "form-control text-end#{' is-invalid' if vg.errors[:value].any?}" %>
+        </div>
+      <% end %>
+      <%= f.input :expires, as: :datetimepicker, label: "Expires", required: true, wrapper_html: { class: "col-sm-7 mb-0" } %>
+      <div class="col-12 form-text mt-2">
+        Each code in the group is worth this much store credit at checkout, until it has been used up or the group expires.
+        <% if vg.persisted? && (n = vg.vouchers.count) > 0 %>
+          Changing the value or expiry applies to all <%= pluralize(number_with_delimiter(n), "existing code") %>.
+        <% else %>
+          You generate the codes on the group's page after saving.
+        <% end %>
+      </div>
+    </div>
+  </div>
 
-  <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
-
+  <div class="d-flex gap-2">
+    <%= button_tag vg.persisted? ? "Save changes" : "Create voucher group", class: "btn btn-primary",
+                   data: { disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..." } %>
+    <%= link_to "Cancel", vg.persisted? ? admin_store_voucher_group_path(vg) : admin_store_voucher_groups_path, class: "btn btn-outline-secondary" %>
+  </div>
 <% end %>
 
 
-<% content_for :title do %>
-  Vouchers: <%= @voucher_group.name %>
-<% end %>
-
-
-
-
+<% content_for :title, vg.persisted? ? "Vouchers: #{vg.name_was}" : "Vouchers: New voucher group" %>
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">eCommerce</a></li>
   <li><%= link_to "Voucher Groups", admin_store_voucher_groups_path %></li>
-  <li class="active"><%= @voucher_group.name %></li>
+  <% if vg.persisted? %>
+    <li><%= link_to vg.name_was, admin_store_voucher_group_path(vg) %></li>
+    <li class="active">Edit</li>
+  <% else %>
+    <li class="active">New voucher group</li>
+  <% end %>
 <% end %>
