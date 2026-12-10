@@ -4,35 +4,44 @@
   <% unless readonly %>
     <td><input type="checkbox" name="shipment_id[]" class="multiselect d-none d-md-inline-block" value="<%= shipment.id %>"/></td>
   <% end %>
-  <td nowrap><%= link_to shipment, admin_store_shipment_path(shipment, status: shipment.status) %></td>
-  <td class="small"><%= shipment.external_name.presence || shipment.order.external_order_name %></td>
+  <td class="text-nowrap"><%= link_to shipment, admin_store_shipment_path(shipment, status: shipment.status) %></td>
+  <td class="small text-body-secondary"><%= shipment.external_name.presence || shipment.order.external_order_name %></td>
   <td><%= shipment.recipient_name %></td>
-  <td><%= shipment.recipient_city %>, <%= shipment.recipient_state %></td>
+  <td class="text-nowrap"><%= [shipment.recipient_city.to_s.strip, shipment.recipient_state].compact_blank.join(", ") %></td>
   <td><%= shipment.fulfiller %></td>
   <td class="small">
+    <% qty = shipment.items.collect(&:quantity).sum %>
     <% if shipment.items.length == 1 && shipment.items[0].order_item %>
-      <b><%= shipment.items[0].order_item.item_number %></b> (<%= shipment.items.collect(&:quantity).sum %>)
+      <span class="admin-mono"><%= shipment.items[0].order_item.item_number %></span>
+      <% if qty > 1 %><span class="text-body-secondary">× <%= qty %></span><% end %>
     <% else %>
-      - <%= shipment.items.collect(&:quantity).sum %> items -
+      <span class="text-body-secondary"><%= pluralize(qty, "item") %></span>
     <% end %>
   </td>
-  <td><%= time_ago shipment.order.submitted %></td>
-  <td><%= shipment.ship_date ? sysdate(shipment.ship_date) : "<span class='light'>-</span>".html_safe %></td>
-  <td><%= shipment.ship_method.blank? ? '<span class="light">- n/a -</span>'.html_safe : "#{shipment.carrier} #{shipment.ship_method}" %></td>
+  <td class="text-nowrap"><%= time_ago shipment.order.submitted %></td>
+  <td class="text-nowrap">
+    <% if shipment.ship_date %>
+      <%= shipment.ship_date.year == Date.current.year ? shipment.ship_date.strftime("%b %-d") : shipment.ship_date.strftime("%b %-d, %Y") %>
+    <% else %>
+      <span class="light">—</span>
+    <% end %>
+  </td>
+  <td class="small"><%= shipment.ship_method.blank? ? tag.span("—", class: "light") : "#{shipment.carrier} #{shipment.ship_method}" %></td>
   <td class="d-none d-md-table-cell">
     <% if shipment.inventory_transaction %>
-      <%= link_to edit_admin_inventory_inventory_transaction_path(shipment.inventory_transaction) do %>
-        <i class="light fab fa-dropbox"></i>
+      <%= link_to edit_admin_inventory_inventory_transaction_path(shipment.inventory_transaction),
+                  class: "text-body-tertiary", title: "Inventory transaction", aria: { label: "Inventory transaction" } do %>
+        <i class="fa-solid fa-boxes-stacked"></i>
       <% end %>
     <% end %>
   </td>
-  <td><%= shipment_status(shipment) %></td>
+  <td class="text-nowrap"><%= shipment_status(shipment) %></td>
   <% unless readonly %>
-    <td class="actions ralign d-none d-md-table-cell">
+    <td class="actions d-none d-md-table-cell">
       <%= link_to "delete",
                   admin_store_shipment_path(shipment),
                   method: :delete,
-                  data: {confirm: "Are you sure?"} %>
+                  data: {confirm: "Delete shipment #{shipment}?"} %>
     </td>
   <% end %>
 </tr>

@@ -10,7 +10,7 @@ module ShipmentHelper
       css = 'text-bg-danger'
     end
 
-    "<span class='badge #{css}'>#{shipment.status}</span>".html_safe
+    "<span class='badge #{css}' title='#{shipment.status}'>#{shipment.status.to_s.humanize}</span>".html_safe
   end
 
   def carrier_image(carrier)

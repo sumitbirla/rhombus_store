@@ -1,5 +1,5 @@
-<select id="selAction" class="form-control" style="display: inline; width: 75%">
-  <option> - - Select Action - -</option>
+<select id="selAction" class="form-select form-select-sm w-auto d-inline-block" aria-label="Action for selected shipments">
+  <option>Action for selected…</option>
   <option method="get" value="<%= admin_store_shipments_choose_order_path %>">New shipment</option>
   <option method="get" value="/admin/store/shipments_batch">Batch ship</option>
   <option method="post" value="/admin/store/shipments_packing_slip_batch" print-dialog="true" print-format="pdf">Packing
@@ -21,4 +21,4 @@
     <option method="post" value="/admin/store/shipments_update_status?status=void">Void</option>
   </optgroup>
 </select>
-<input type="button" class="btn btn-outline-secondary btn-sm" id="btnAction" value="Go"/>
+<input type="button" class="btn btn-outline-secondary btn-sm align-top" id="btnAction" value="Go"/>

@@ -1,23 +1,22 @@
-<div class="float-end d-none d-md-block">
-  <%= render 'admin/store/shipments/group_actions' %>
-</div>
-
-<h2>
-  <i class="fa fa-truck"></i> &nbsp;Shipments
+<div class="float-end d-flex gap-2 align-items-center">
   <% if current_user.admin? %>
     <% dropshippers = Cache.affiliate_list(:dropshippers) %>
-    <form action="<%= admin_store_shipments_path %>" method="get" class="d-inline-block ms-2" data-autosubmit>
+    <form action="<%= admin_store_shipments_path %>" method="get" class="d-inline-block" data-autosubmit>
       <%= hidden_field_tag :status, params[:status], id: nil if params[:status].present? %>
-      <select id="fulfiller" name="fulfilled_by_id" class="form-select form-select-sm d-inline-block w-auto align-middle" aria-label="Fulfiller">
-        <option value="">-- All fulfillers --</option>
+      <select id="fulfiller" name="fulfilled_by_id" class="form-select form-select-sm w-auto" aria-label="Fulfiller">
+        <option value="">All fulfillers</option>
         <% dropshippers.each do |aff| %>
           <option value="<%= aff.id %>" <%= 'selected' if params[:fulfilled_by_id] == aff.id.to_s %>><%= aff.name %></option>
         <% end %>
       </select>
     </form>
   <% end %>
-</h2>
+  <div class="d-none d-md-block text-nowrap">
+    <%= render 'admin/store/shipments/group_actions' %>
+  </div>
+</div>
 
+<h2><i class="fa fa-truck"></i> Shipments</h2>
 <hr>
 
 <%= render "admin/shared/search_results_header", object: @shipments %>
@@ -37,7 +36,7 @@
   <ul class="nav nav-tabs mb-3">
     <% shipment_counts.each do |status, count| %>
       <li class="nav-item">
-        <a class="nav-link <%= "active" if params[:status] == status %>" href="<%= admin_store_shipments_path(status: status, fulfilled_by_id: params[:fulfilled_by_id]) %>"><%= tab_count(status.titlecase, count) %></a>
+        <a class="nav-link <%= "active" if params[:status] == status %>" href="<%= admin_store_shipments_path(status: status, fulfilled_by_id: params[:fulfilled_by_id]) %>"><%= tab_count(status.humanize, count) %></a>
       </li>
     <% end %>
     <li class="nav-item">
@@ -46,10 +45,11 @@
 
   <%= will_paginate @shipments %>
   <table class="table table-striped table-sm footable">
+    <thead>
     <tr>
       <th><input type="checkbox" id="chkAll" class="d-none d-md-inline-block"/></th>
       <th data-breakpoints="xs"><%= sortable "store_shipments.order_id", "ID" %></th>
-      <th>REF</th>
+      <th>Ref</th>
       <th><%= sortable "store_orders.shipping_name", "Ship to" %></th>
       <th><%= sortable "store_orders.shipping_city", "Destination" %></th>
       <th>Fulfiller</th>
@@ -57,20 +57,21 @@
       <th data-breakpoints="xs"><%= sortable "store_orders.submitted", "Age" %></th>
       <th data-breakpoints="xs">Shipped</th>
       <th data-breakpoints="xs">Method</th>
-      <th class="d-none d-md-table-cell"></th>
+      <th class="d-none d-md-table-cell" title="Inventory transaction"></th>
       <th>Status</th>
       <th class="actions d-none d-md-table-cell">&nbsp;</th>
     </tr>
+    </thead>
+    <tbody>
     <%= render @shipments %>
+    </tbody>
   </table>
 </form>
 
 <%= render 'admin/shared/table_summary', data: @shipments %>
 
 
-<% content_for :title do %>
-  Shipments
-<% end %>
+<% content_for :title, "Shipments" %>
 
 
 <% content_for :breadcrumbs do %>
