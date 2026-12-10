@@ -4,10 +4,18 @@ class Admin::Store::UpcController < Admin::BaseController
     @upcs = Upc.order(:code)
     @upcs = @upcs.where("item IS NOT NULL AND item <> ''") if params[:allocated] == "1"
     @upcs = @upcs.where("item IS NULL OR item = ''") if params[:allocated] == "0"
-    @upcs = @upcs.where("code LIKE ? OR item LIKE ?", "%#{params[:q]}%", "%#{params[:q]}%") unless params[:q].nil?
+    if params[:q].present?
+      q = params[:q].strip
+      digits = q.gsub(/[\s-]/, "")
+      @upcs = @upcs.where("code LIKE ? OR item LIKE ? OR notes LIKE ?", "%#{digits}%", "%#{q}%", "%#{q}%")
+    end
 
     respond_to do |format|
-      format.html { @upcs = @upcs.paginate(page: params[:page], per_page: @per_page) }
+      format.html do
+        @upcs = @upcs.paginate(page: params[:page], per_page: @per_page)
+        # Products whose UPC field holds one of these codes
+        @products_by_upc = Product.where(upc: @upcs.map(&:code)).select(:id, :name, :item_number, :upc).index_by(&:upc)
+      end
       format.csv { send_data Upc.to_csv(@upcs) }
     end
   end
@@ -60,7 +68,11 @@ class Admin::Store::UpcController < Admin::BaseController
 
     # CHECK IF ENOUGH UPC codes AVAILABLE
     qty = params[:quantity].to_i
-    list = Upc.where("item IS NULL OR item = ''").limit(qty)
+    if qty < 1
+      flash[:error] = "Enter how many UPC codes to allocate."
+      return redirect_back(fallback_location: admin_root_path)
+    end
+    list = Upc.unallocated.order(:code).limit(qty)
     if list.length < qty
       flash[:error] = "Not enough available UPCs.  Requested: #{params[:quantity]},  available: #{list.length}"
       return redirect_back(fallback_location: admin_root_path)
@@ -68,7 +80,7 @@ class Admin::Store::UpcController < Admin::BaseController
 
     # ALLOCATE
     Upc.where(id: list.collect(&:id)).update_all(item: params[:tag], updated_at: DateTime.now)
-    flash[:info] = "#{params[:quantity]} UPC's allocated with tag '#{params[:tag]}'"
+    flash[:notice] = "#{helpers.pluralize(qty, 'UPC code')} allocated to '#{params[:tag]}'."
 
     redirect_to action: :index, q: params[:tag]
   end

@@ -1,99 +1,126 @@
-<div class="float-end">
-  <a id="allocate-link" href="#allocate-dialog" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal"><i class="fa fa-ellipsis-v"></i> Allocate
-    batch</a> &nbsp;
-  <%= link_to new_admin_store_upc_path, class: 'btn btn-sm btn-outline-secondary' do %>
+<% available_count = Upc.unallocated.count %>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+  <h2 class="mb-0 me-auto"><i class="fa fa-barcode"></i> UPC codes</h2>
+  <form action="<%= admin_store_upc_index_path %>" method="get" class="d-flex">
+    <% if params[:allocated].present? %><input type="hidden" name="allocated" value="<%= params[:allocated] %>"><% end %>
+    <input type="search" name="q" value="<%= params[:q] %>" class="form-control form-control-sm" placeholder="Code, item or notes" aria-label="Search UPC codes">
+  </form>
+  <a href="#allocate-dialog" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal"><i class="fa fa-layer-group"></i> Allocate batch</a>
+  <%= link_to new_admin_store_upc_path, class: 'btn btn-sm btn-primary' do %>
     <i class="fa fa-plus"></i> New UPC code
   <% end %>
 </div>
-
-<h2><i class="fa fa-barcode"></i> UPC</h2>
 <hr>
 
 <%= render "admin/shared/search_results_header", object: @upcs %>
 
 <ul class="nav nav-tabs mb-3">
   <li class="nav-item">
-    <a class="nav-link <%= "active" if params[:allocated] == "1" %>" href="<%= admin_store_upc_index_path(allocated: 1) %>"><%= tab_count "Allocated", Upc.allocated.count %></a></li>
+    <a class="nav-link <%= "active" if params[:allocated] == "1" %>" href="<%= admin_store_upc_index_path(allocated: 1, q: params[:q].presence) %>"><%= tab_count "Allocated", Upc.allocated.count %></a></li>
   <li class="nav-item">
-    <a class="nav-link <%= "active" if params[:allocated] == "0" %>" href="<%= admin_store_upc_index_path(allocated: 0) %>"><%= tab_count "Unallocated", Upc.unallocated.count %></a>
+    <a class="nav-link <%= "active" if params[:allocated] == "0" %>" href="<%= admin_store_upc_index_path(allocated: 0, q: params[:q].presence) %>"><%= tab_count "Available", available_count %></a>
   </li>
-  <li class="nav-item"><a class="nav-link <%= "active" if params[:allocated].blank? %>" href="<%= admin_store_upc_index_path %>">All</a></li>
+  <li class="nav-item"><a class="nav-link <%= "active" if params[:allocated].blank? %>" href="<%= admin_store_upc_index_path(q: params[:q].presence) %>">All</a></li>
 </ul>
+
+<% show_flags = @upcs.any? { |u| u.flags.present? } %>
+<% show_label = @upcs.any? { |u| u.image_label.present? } %>
 
 <%= will_paginate @upcs %>
 <table class="table table-striped table-sm">
+  <thead>
   <tr>
     <th>Code</th>
     <th>Assigned item</th>
-    <th>Flags</th>
-    <th>Img Label</th>
+    <th title="A product whose UPC field holds this code">Product</th>
+    <% if show_flags %><th>Flags</th><% end %>
+    <% if show_label %><th>Image label</th><% end %>
     <th>Notes</th>
-    <th>Last Update</th>
-    <th class="actions">&nbsp;</th>
+    <th>Updated</th>
+    <th class="actions"></th>
   </tr>
-  <% @upcs.each do |upc| %>
+  </thead>
+  <tbody>
+  <% @upcs.each do |upc|
+    product = @products_by_upc[upc.code] %>
     <tr>
-      <td><%= upc.code %></td>
-      <td><%= upc.item %></td>
-      <td><%= upc.flags %></td>
-      <td><%= upc.image_label %></td>
-      <td><%= upc.notes %></td>
-      <td><%= systime_short upc.updated_at %></td>
-      <td class="actions text-end">
+      <td class="admin-mono"><%= link_to upc.code, edit_admin_store_upc_path(upc) %></td>
+      <td>
+        <% if upc.item.present? %>
+          <%= link_to upc.item, admin_store_upc_index_path(q: upc.item), title: "All codes with this item or tag" %>
+        <% else %>
+          <span class="badge bg-success-subtle text-success-emphasis">Available</span>
+        <% end %>
+      </td>
+      <td>
+        <% if product %>
+          <%= link_to product.name.to_s.strip.truncate(40), admin_store_product_path(product), title: product.name %>
+          <span class="admin-mono small text-body-secondary"><%= product.item_number %></span>
+        <% else %>
+          <span class="light">—</span>
+        <% end %>
+      </td>
+      <% if show_flags %><td><%= upc.flags %></td><% end %>
+      <% if show_label %><td><%= upc.image_label %></td><% end %>
+      <td class="text-body-secondary"><%= upc.notes.to_s.truncate(60) %></td>
+      <td class="text-nowrap"><%= systime_short upc.updated_at %></td>
+      <td class="actions">
         <%= row_icon_link :edit, edit_admin_store_upc_path(upc) %>
-        <%= row_icon_link :delete,
-                    {action: "destroy", id: upc.id},
-                    method: :delete,
-                    data: {confirm: "Are you sure?"} %>
+        <%= row_icon_link :delete, admin_store_upc_path(upc), method: :delete,
+                          data: { confirm: "Delete UPC #{upc.code}?#{" It is assigned to #{upc.item}." if upc.item.present?}#{" Product #{product.item_number} uses it." if product}" } %>
       </td>
     </tr>
   <% end %>
+  <% if @upcs.empty? && params[:q].blank? %>
+    <tr><td colspan="8" class="text-body-secondary">No UPC codes here. Add one with New UPC code.</td></tr>
+  <% end %>
+  </tbody>
 </table>
 <%= render 'admin/shared/table_summary', data: @upcs %>
-
-
 
 
 <div id="allocate-dialog" class="modal fade" tabindex="-1" aria-labelledby="allocate-dialog-title" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="allocate-dialog-title">Allocate Batch</h5>
+        <h5 class="modal-title" id="allocate-dialog-title">Allocate a batch of UPC codes</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <% available_count = Upc.where("item IS NULL OR item = ''").count %>
-        <form id="allocate-form" action="<%= admin_store_upc_allocate_batch_path %>" method="post">
-          <input name="authenticity_token" value="<%= form_authenticity_token %>" type="hidden">
-          <div class="row g-3">
-            <div class="col-sm-4">
-              <label class="form-label" for="allocate-quantity">Quantity</label>
-              <input type="number" name="quantity" id="allocate-quantity" class="form-control" min="1" required/>
+        <% if available_count.zero? %>
+          <p class="mb-0">There are no available UPC codes to allocate. Add codes with New UPC code first.</p>
+        <% else %>
+          <form id="allocate-form" action="<%= admin_store_upc_allocate_batch_path %>" method="post">
+            <input name="authenticity_token" value="<%= form_authenticity_token %>" type="hidden">
+            <div class="row g-3">
+              <div class="col-sm-4">
+                <label class="form-label" for="allocate-quantity">How many</label>
+                <input type="number" name="quantity" id="allocate-quantity" class="form-control" min="1" max="<%= available_count %>" required>
+              </div>
+              <div class="col-sm-8">
+                <label class="form-label" for="allocate-tag">Tag</label>
+                <input type="text" name="tag" id="allocate-tag" class="form-control" required placeholder="e.g. Fall 2026 catalog">
+              </div>
             </div>
-            <div class="col-sm-8">
-              <label class="form-label" for="allocate-tag">Tag</label>
-              <input type="text" name="tag" id="allocate-tag" class="form-control" required placeholder="identifies this batch"/>
-            </div>
-          </div>
-        </form>
-        <p class="mt-3 mb-0"><b>Note: </b><%= number_with_delimiter(available_count) %> UPC codes available</p>
+          </form>
+          <p class="form-text mt-3 mb-0">
+            Takes the lowest-numbered available codes and sets their assigned item to the tag. The tag must not already be in use.
+            <%= number_with_delimiter available_count %> available.
+          </p>
+        <% end %>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="submit" class="btn btn-primary" id="btn-allocate" form="allocate-form">Allocate</button>
+        <% unless available_count.zero? %>
+          <button type="submit" class="btn btn-primary" form="allocate-form">Allocate</button>
+        <% end %>
       </div>
-    </div><!-- /.modal-content -->
-  </div><!-- /.modal-dialog -->
-</div><!-- /.modal -->
+    </div>
+  </div>
+</div>
 
 
-
-
-
-<%= content_for :title do %>
-  UPC Codes
-<% end %>
-
+<% content_for :title, "UPC Codes" %>
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">eCommerce</a></li>
