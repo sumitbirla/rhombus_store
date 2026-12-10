@@ -10,8 +10,8 @@
   <td class="text-center"><%= as.next_ship_date %></td>
   <td class="text-center"><%= auto_ship_status(as) %></td>
   <td class="actions">
-    <%= link_to "edit", edit_admin_store_auto_ship_item_path(as) %> &nbsp;
-    <%= link_to "delete",
+    <%= row_icon_link :edit, edit_admin_store_auto_ship_item_path(as) %>
+    <%= row_icon_link :delete,
                 {controller: "admin/store/auto_ship_items", action: "destroy", id: as.id},
                 method: :delete,
                 data: {confirm: "Are you sure?"} %>

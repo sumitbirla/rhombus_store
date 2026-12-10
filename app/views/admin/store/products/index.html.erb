@@ -104,8 +104,8 @@
         <% end %>
       </td>
       <td class="actions text-end d-none d-md-table-cell">
-        <%= link_to "edit", edit_admin_store_product_path(product) %>
-        <%= link_to "delete",
+        <%= row_icon_link :edit, edit_admin_store_product_path(product) %>
+        <%= row_icon_link :delete,
                     {action: "destroy", id: product.id},
                     method: :delete,
                     data: {confirm: "Delete #{product.item_number} (#{product.name})?"} %>

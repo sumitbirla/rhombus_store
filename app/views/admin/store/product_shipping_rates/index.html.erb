@@ -32,8 +32,8 @@
       <td class="text-center"><%= number_to_currency rate.second_item %></td>
       <td class="text-center"><%= number_to_currency rate.additional_items %></td>
       <td class="actions text-end">
-        <%= link_to "edit", edit_admin_store_product_shipping_rate_path(rate) %> &nbsp;
-        <%= link_to "delete",
+        <%= row_icon_link :edit, edit_admin_store_product_shipping_rate_path(rate) %>
+        <%= row_icon_link :delete,
                     {action: "destroy", id: rate.id},
                     method: :delete,
                     data: {confirm: "Are you sure?"} %>

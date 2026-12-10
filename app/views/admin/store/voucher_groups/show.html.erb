@@ -40,9 +40,9 @@
                 <%= systime_short voucher.updated_at %>
               <% end %>
             </td>
-            <td>
+            <td class="actions">
               <% unless voucher.amount_used > 0.0 %>
-                <%= link_to "delete",
+                <%= row_icon_link :delete,
                             {action: "destroy", controller: "vouchers", id: voucher.id},
                             method: :delete,
                             data: {confirm: "Are you sure?"} %>

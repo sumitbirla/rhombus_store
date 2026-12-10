@@ -46,7 +46,7 @@
     <tr>
       <td class="code"><%= ec.code %></td>
       <td><%= raw tick ec.allocated %></td>
-      <td><%= link_to "delete", delete_external_coupon_admin_store_daily_deal_path(@daily_deal, external_coupon_id: ec.id) %></td>
+      <td class="actions"><%= row_icon_link :delete, delete_external_coupon_admin_store_daily_deal_path(@daily_deal, external_coupon_id: ec.id) %></td>
     </tr>
   <% end %>
 </table>

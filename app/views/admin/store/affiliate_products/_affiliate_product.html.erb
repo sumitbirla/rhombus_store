@@ -11,8 +11,8 @@
   <td><%= ap.item_number.presence || "<span class='light'>- not set -</span>".html_safe %></td>
   <td class="text-end"><%= number_to_currency(ap.price) %></td>
   <td class="text-center"><%= product_status(ap) %></td>
-  <td class="text-end">
-    <%= link_to "edit", edit_admin_store_affiliate_product_path(ap) %> &nbsp;
-    <%= link_to "delete", admin_store_affiliate_product_path(ap), method: :delete %>
+  <td class="actions text-end">
+    <%= row_icon_link :edit, edit_admin_store_affiliate_product_path(ap) %>
+    <%= row_icon_link :delete, admin_store_affiliate_product_path(ap), method: :delete %>
   </td>
 </tr>

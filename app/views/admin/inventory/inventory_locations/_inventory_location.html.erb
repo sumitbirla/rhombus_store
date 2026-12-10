@@ -11,11 +11,11 @@
   <td class="text-end"><%= skus[loc.id].to_i > 0 ? number_with_delimiter(skus[loc.id]) : tag.span("0", class: "light") %></td>
   <td class="text-end <%= 'text-danger fw-semibold' if units < 0 %>" <%= 'title="Negative stock"'.html_safe if units < 0 %>><%= units != 0 ? number_with_delimiter(units) : tag.span("0", class: "light") %></td>
   <td class="actions">
-    <%= link_to "edit", edit_admin_inventory_inventory_location_path(loc) %>
+    <%= row_icon_link :edit, edit_admin_inventory_inventory_location_path(loc) %>
     <% if used && used.include?(loc.id) %>
       <span class="text-body-tertiary" title="Inventory records use this location, so it can't be deleted"><i class="fa fa-lock"></i></span>
     <% else %>
-      <%= link_to "delete",
+      <%= row_icon_link :delete,
                   {action: "destroy", id: loc.id},
                   method: :delete,
                   data: {confirm: "Delete location #{loc.name}?"} %>

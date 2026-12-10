@@ -55,8 +55,8 @@
         <% end %>
       </td>
       <td class="actions">
-        <%= link_to "edit", edit_admin_store_coupon_path(coupon) %> &nbsp;
-        <%= link_to "delete",
+        <%= row_icon_link :edit, edit_admin_store_coupon_path(coupon) %>
+        <%= row_icon_link :delete,
                     {action: "destroy", id: coupon.id},
                     method: :delete,
                     data: {confirm: "Are you sure?"} %>

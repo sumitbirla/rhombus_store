@@ -26,8 +26,8 @@
   </td>
   <td class="text-nowrap"><%= t.responsible_party.presence || tag.span("System", class: "light") %></td>
   <td class="actions">
-    <%= link_to "edit", edit_admin_inventory_inventory_transaction_path(t) %>
-    <%= link_to "delete",
+    <%= row_icon_link :edit, edit_admin_inventory_inventory_transaction_path(t) %>
+    <%= row_icon_link :delete,
                 {action: "destroy", id: t.id},
                 method: :delete,
                 data: {confirm: "Delete this transaction and all #{pluralize(t.item_count, "item")} in it?"} %>

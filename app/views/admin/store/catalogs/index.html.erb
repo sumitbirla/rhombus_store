@@ -27,8 +27,8 @@
         <% end %>
       </td>
       <td class="text-end actions d-none d-md-table-cell">
-        <%= link_to "edit", edit_admin_store_catalog_path(catalog) %> &nbsp;
-        <%= link_to "delete",
+        <%= row_icon_link :edit, edit_admin_store_catalog_path(catalog) %>
+        <%= row_icon_link :delete,
                     {action: "destroy", id: catalog.id},
                     method: :delete,
                     data: {confirm: "Are you sure?"} %>

@@ -55,9 +55,9 @@
           <span class="badge text-bg-warning">pending</span>
         <% end %>
       </td>
-      <td>
-        <%= link_to "edit", edit_admin_store_coupon_path(coupon, redirect: request.fullpath) %> &nbsp;
-        <%= link_to "delete",
+      <td class="actions">
+        <%= row_icon_link :edit, edit_admin_store_coupon_path(coupon, redirect: request.fullpath) %>
+        <%= row_icon_link :delete,
                     {controller: "coupons", action: "destroy", id: coupon.id},
                     method: :delete,
                     data: {confirm: "Are you sure?"} %>

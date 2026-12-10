@@ -44,9 +44,9 @@
       <td class="text-center"><%= (le.width.to_d / le.height.to_d).round(2) %></td>
       <td class="text-center"><%= le.font_family %> (<%= le.font_size %> pts.)</td>
       <td class="text-center"><%= le.max_chars %></td>
-      <td class="text-end">
-        <%= link_to "edit", edit_admin_store_label_element_path(le, redirect: request.fullpath) %> &nbsp;
-        <%= link_to "delete",
+      <td class="actions text-end">
+        <%= row_icon_link :edit, edit_admin_store_label_element_path(le, redirect: request.fullpath) %>
+        <%= row_icon_link :delete,
                     {controller: "label_elements", action: "destroy", id: le.id},
                     method: :delete,
                     data: {confirm: "Are you sure?"} %>

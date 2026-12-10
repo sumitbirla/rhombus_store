@@ -26,9 +26,9 @@
         <% end %>
       </td>
       <td class="actions">
-        <%= link_to "vouchers", admin_store_voucher_group_path(vg) %> &nbsp;
-        <%= link_to "edit", edit_admin_store_voucher_group_path(vg) %> &nbsp;
-        <%= link_to "delete",
+        <%= link_to "vouchers", admin_store_voucher_group_path(vg) %> 
+        <%= row_icon_link :edit, edit_admin_store_voucher_group_path(vg) %>
+        <%= row_icon_link :delete,
                     {action: "destroy", id: vg.id},
                     method: :delete,
                     data: {confirm: "Are you sure?"} %>

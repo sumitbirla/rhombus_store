@@ -56,9 +56,9 @@
           <% end %>
         </td>
         <td class="actions">
-          <%= link_to "edit", edit_admin_store_brand_path(brand) %>
+          <%= row_icon_link :edit, edit_admin_store_brand_path(brand) %>
           <% if count.zero? %>
-            <%= link_to "delete",
+            <%= row_icon_link :delete,
                         {action: "destroy", id: brand.id},
                         method: :delete,
                         data: {confirm: "Delete #{brand.name}?"} %>

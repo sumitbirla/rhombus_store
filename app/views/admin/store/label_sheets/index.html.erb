@@ -19,8 +19,8 @@
       <td><%= sheet.dpi %> dpi</td>
       <td><%= sheet.areas.length %></td>
       <td class="actions">
-        <%= link_to "edit", edit_admin_store_label_sheet_path(sheet) %> &nbsp;
-        <%= link_to "delete",
+        <%= row_icon_link :edit, edit_admin_store_label_sheet_path(sheet) %>
+        <%= row_icon_link :delete,
                     {action: "destroy", id: sheet.id},
                     method: :delete,
                     data: {confirm: "Are you sure?"} %>

@@ -30,8 +30,8 @@
         <% end %>
       </td>
       <td class="actions">
-        <%= link_to "edit", edit_admin_store_shipping_option_path(option) %> &nbsp;
-        <%= link_to "delete",
+        <%= row_icon_link :edit, edit_admin_store_shipping_option_path(option) %>
+        <%= row_icon_link :delete,
                     {action: "destroy", id: option.id},
                     method: :delete,
                     data: {confirm: "Are you sure?"} %>

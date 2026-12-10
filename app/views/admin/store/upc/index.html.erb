@@ -39,9 +39,9 @@
       <td><%= upc.image_label %></td>
       <td><%= upc.notes %></td>
       <td><%= systime_short upc.updated_at %></td>
-      <td class="text-end">
-        <%= link_to "edit", edit_admin_store_upc_path(upc) %> &nbsp;
-        <%= link_to "delete",
+      <td class="actions text-end">
+        <%= row_icon_link :edit, edit_admin_store_upc_path(upc) %>
+        <%= row_icon_link :delete,
                     {action: "destroy", id: upc.id},
                     method: :delete,
                     data: {confirm: "Are you sure?"} %>

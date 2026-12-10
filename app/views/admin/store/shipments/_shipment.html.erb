@@ -38,7 +38,7 @@
   <td class="text-nowrap"><%= shipment_status(shipment) %></td>
   <% unless readonly %>
     <td class="actions d-none d-md-table-cell">
-      <%= link_to "delete",
+      <%= row_icon_link :delete,
                   admin_store_shipment_path(shipment),
                   method: :delete,
                   data: {confirm: "Delete shipment #{shipment}?"} %>

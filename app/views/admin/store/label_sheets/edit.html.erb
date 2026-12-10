@@ -35,9 +35,9 @@
           <td><%= area.name %></td>
           <td>(<%= area.left %>&quot;, <%= area.top %>&quot;)</td>
           <td><%= area.width %>&quot; x <%= area.height %>&quot;</td>
-          <td>
-            <%= link_to "edit", edit_admin_store_label_area_path(area) %> &nbsp;
-            <%= link_to "delete",
+          <td class="actions">
+            <%= row_icon_link :edit, edit_admin_store_label_area_path(area) %>
+            <%= row_icon_link :delete,
                         {controller: 'label_areas', action: "destroy", id: area.id},
                         method: :delete,
                         data: {confirm: "Are you sure?"} %>
