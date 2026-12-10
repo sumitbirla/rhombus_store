@@ -1,15 +1,9 @@
-<style>
-    .table tbody > tr.vert-align > td {
-        vertical-align: middle;
-    }
-</style>
-
 <div class="dropdown float-end">
 
-  <a class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" href="#">
-    <i class="fa fa-hand-o-right"></i> Select Action
+  <a class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" href="#">
+    Actions
   </a>
-  <ul class="dropdown-menu" role="menu">
+  <ul class="dropdown-menu dropdown-menu-end" role="menu">
     <li>
       <%= link_to edit_admin_store_order_path(@order), class: "dropdown-item" do %>
         <i class="fa fa-edit"></i> Edit
@@ -27,7 +21,7 @@
     </li>
     <li>
       <%= link_to receipt_admin_store_order_path(@order), target: "_blank", class: 'dropdown-item d-none' do %>
-        <i class="fa fa-dollar"></i> Add Payment
+        <i class="fa fa-dollar-sign"></i> Add Payment
       <% end %>
     </li>
   </ul>
@@ -36,59 +30,61 @@
 
 <h2>
   <% if @order.po %>
-    <i class="fa fa-file-text-o"></i>
+    <i class="fa-regular fa-file-lines" title="Purchase order"></i>
   <% else %>
     <i class="fa fa-shopping-cart"></i>
-  <% end %> &nbsp;Order #<%= @order.id %>
-  <% if @order.auto_ship %>
-    <span class=" float-end text-success" style="margin-right: 20px;"><i class="fa fa-refresh"></i> autoship</span>
   <% end %>
+  Order <%= @order.id %>
+  <span class="align-middle d-inline-flex gap-1" style="font-size: 1rem;">
+    <%= order_status(@order) %>
+    <% if @order.auto_ship %><span class="badge text-bg-success"><i class="fa-solid fa-rotate"></i> Autoship</span><% end %>
+    <% if @order.gift %><span class="badge text-bg-info"><i class="fa fa-gift"></i> Gift</span><% end %>
+  </span>
 </h2>
 
 
-<div>
+<div class="d-flex flex-wrap gap-3 text-body-secondary">
   <% unless @order.submitted.nil? %>
-    <b>Submitted: </b> <%= time_ago_in_words(@order.submitted) %> ago
+    <span title="<%= systime @order.submitted %>">
+      <i class="fa-regular fa-clock"></i> Submitted <%= systime_short @order.submitted %>
+      (<%= time_ago_in_words(@order.submitted) %> ago)
+    </span>
   <% end %>
 
   <% unless @order.user_id.nil? %>
-    &nbsp; &nbsp;
-    <i class="fa fa-user"></i> <%= link_to @order.user.name, admin_system_user_path(@order.user, q: :orders) %>
+    <span><i class="fa fa-user"></i> <%= link_to @order.user.name, admin_system_user_path(@order.user, q: :orders) %></span>
   <% end %>
 
   <% unless @order.affiliate_campaign_id.nil?
        ac = AffiliateCampaign.find(@order.affiliate_campaign_id)
        unless ac.nil? %>
-      &nbsp; &nbsp;
-      <i class="fa fa-building"></i> <%= link_to ac.affiliate.name, admin_system_affiliate_path(ac.affiliate) %>
+      <span><i class="fa fa-building"></i> <%= link_to ac.affiliate.name, admin_system_affiliate_path(ac.affiliate) %></span>
     <% end %>
   <% end %>
 
   <% unless @order.external_order_id.blank? %>
-    &nbsp; &nbsp; [
-    <% if @order.affiliate %>
-      <%= link_to @order.affiliate.name, admin_system_affiliate_path(@order.affiliate) %>
-    <% else %>
-      <%= @order.sales_channel %>
-    <% end %>
-    : <%= @order.external_order_name.presence || @order.external_order_id %> ]
+    <span>
+      <i class="fa fa-store"></i>
+      <% if @order.affiliate %>
+        <%= link_to @order.affiliate.name, admin_system_affiliate_path(@order.affiliate) %>
+      <% else %>
+        <%= @order.sales_channel %>
+      <% end %>
+      <span class="admin-mono"><%= @order.external_order_name.presence || @order.external_order_id %></span>
+    </span>
   <% end %>
-
-  &nbsp; <%= order_status(@order, 'large') %> <%= "<i class='fa fa-gift'></i>".html_safe if @order.gift %>
 </div>
 
 <%= tag_list @order %>
 
 
-<hr style="margin: 15px 0 20px 0;"/>
+<hr/>
 
 <% unless @order.error_messages.blank? %>
-  <div class="alert alert-danger" style="margin-top: 20px;">
-    <ul>
-      <% @order.error_messages.split("\n").each do |err| %>
-        <li><i class="fa fa-exclamation-triangle"></i> <%= err %></li>
-      <% end %>
-    </ul>
+  <div class="alert alert-danger">
+    <% @order.error_messages.split("\n").compact_blank.each do |err| %>
+      <div><i class="fa fa-exclamation-triangle me-1"></i> <%= err %></div>
+    <% end %>
   </div>
 <% end %>
 
@@ -106,7 +102,7 @@
           <%= @order.shipping_city %>, <%= @order.shipping_state %> <%= @order.shipping_zip %><br/>
           <%= Country.find_country_by_alpha2(@order.shipping_country) %>
         <% else %>
-          N/A
+          <span class="light">Not set</span>
         <% end %>
       </div>
     </div>
@@ -125,7 +121,7 @@
           <%= @order.billing_city %>, <%= @order.billing_state %> <%= @order.billing_zip %><br/>
           <%= Country.find_country_by_alpha2(@order.billing_country) %>
         <% else %>
-          N/A
+          <span class="light">Not set</span>
         <% end %>
       </div>
     </div>
@@ -137,23 +133,27 @@
       <div class="card-header">Payment & Contact</div>
       <div class="card-body">
         <% if @order.payment_method == 'CREDIT_CARD' && !@order.cc_type.blank? %>
-          <code>
-            <%= @order.cc_type.upcase %>: &nbsp;<%= @order.cc_number %> -
-            <%= @order.cc_expiration_month %>/<%= @order.cc_expiration_year %>
-          </code>
+          <div class="mb-1">
+            <i class="fa fa-credit-card fa-fw text-body-tertiary"></i>
+            <%= @order.cc_type.titlecase %> <span class="admin-mono"><%= @order.cc_number %></span>
+            <span class="text-body-secondary">exp <%= @order.cc_expiration_month %>/<%= @order.cc_expiration_year %></span>
+          </div>
         <% else %>
-          <%= @order.sales_channel unless @order.po %>
-          <%= @order.payment_method %>
+          <div class="mb-1">
+            <i class="fa fa-wallet fa-fw text-body-tertiary"></i>
+            <%= [(@order.sales_channel.to_s.humanize unless @order.po), @order.payment_method.to_s.humanize].compact_blank.join(" · ").presence || tag.span("Not set", class: "light") %>
+          </div>
         <% end %>
 
-        <% unless @order.contact_phone.nil? %>
-          <a href="tel:<%= @order.contact_phone %>"><%= number_to_phone(@order.contact_phone.gsub(/\D/, ''), area_code: true) %></a><br/>
+        <% if @order.contact_phone.to_s.gsub(/\D/, "").present? %>
+          <div><i class="fa fa-phone fa-fw text-body-tertiary"></i> <a href="tel:<%= @order.contact_phone %>"><%= number_to_phone(@order.contact_phone.gsub(/\D/, ''), area_code: true) %></a></div>
         <% end %>
-        <% unless @order.notify_email.nil? %>
-          <%= mail_to @order.notify_email %>
+        <% if @order.notify_email.present? %>
+          <div class="text-break"><i class="fa fa-envelope fa-fw text-body-tertiary"></i> <%= mail_to @order.notify_email %></div>
         <% end %>
 
-        <table class="table table-sm table-bordered light">
+        <% if @order.extra_properties.any? %>
+        <table class="table table-sm small mt-2 mb-0">
           <% @order.extra_properties.each do |ep| %>
             <tr>
               <td nowrap><%= ep.name %></td>
@@ -161,85 +161,92 @@
             </tr>
           <% end %>
         </table>
+        <% end %>
       </div>
     </div>
   </div>
 </div>
 
 
-<h3>Items:</h3>
-<table class="table table-sm table-bordered table-striped items">
+<div class="card mb-4">
+<div class="card-header">Items <span class="badge text-bg-secondary ms-1"><%= @order.items.size %></span></div>
+<table class="table table-sm table-striped align-middle mb-0 items">
+  <thead>
   <tr>
-    <th>Item:</th>
-    <th>Description:</th>
-    <th class="text-end">Unit price:</th>
-    <th class="text-end">Quantity:</th>
-    <th class="text-end">Accepted:</th>
-    <th class="text-end">Subtotal:</th>
+    <th>Item</th>
+    <th>Description</th>
+    <th class="text-end">Unit price</th>
+    <th class="text-end">Quantity</th>
+    <th class="text-end">Accepted</th>
+    <th class="text-end">Subtotal</th>
   </tr>
+  </thead>
+  <tbody>
   <% @order.items.each do |item| %>
-    <tr class="vert-align">
-      <td nowrap><%= item.item_number %></td>
+    <tr>
+      <td class="text-nowrap admin-mono"><%= item.item_number %></td>
       <td style="padding: 0"><%= render item %></td>
-      <td class="text-end"><%= number_to_currency(item.unit_price, precision: 4, strip_insignificant_zeros: true) %></td>
+      <td class="text-end text-nowrap"><%= number_to_currency(item.unit_price, precision: (item.unit_price.to_d.round(2) == item.unit_price.to_d ? 2 : 4)) %></td>
       <td class="text-end"><%= number_with_delimiter(item.quantity) %></td>
-      <td class="text-end"><%= number_with_delimiter(item.quantity_accepted) %></td>
-      <td class="text-end"><%= number_to_currency(item.quantity * item.unit_price) %></td>
+      <td class="text-end <%= "text-danger fw-semibold" if item.quantity_accepted.to_i < item.quantity.to_i %>"
+          title="<%= "#{item.quantity.to_i - item.quantity_accepted.to_i} not accepted" if item.quantity_accepted.to_i < item.quantity.to_i %>"><%= number_with_delimiter(item.quantity_accepted) %></td>
+      <td class="text-end text-nowrap"><%= number_to_currency(item.quantity * item.unit_price) %></td>
     </tr>
   <% end %>
+  </tbody>
+  <tfoot class="border-top">
   <tr>
-    <td colspan="5" class="ralign dark-border">Subtotal:</td>
-    <td class="ralign dark-border"><%= number_to_currency(@order.subtotal) %></td>
+    <td colspan="5" class="text-end text-body-secondary">Subtotal</td>
+    <td class="text-end"><%= number_to_currency(@order.subtotal) %></td>
   </tr>
   <% if !@order.shipping_method.blank? || @order.shipping_cost > 0.0 %>
     <tr>
-      <td colspan="5" class="ralign"><%= @order.shipping_method&.titlecase %>:</td>
-      <td class="ralign"><%= number_to_currency(@order.shipping_cost) %></td>
+      <td colspan="5" class="text-end text-body-secondary"><%= @order.shipping_method.present? ? @order.shipping_method.titlecase : "Shipping" %></td>
+      <td class="text-end"><%= number_to_currency(@order.shipping_cost) %></td>
     </tr>
   <% end %>
   <% if @order.tax_amount > 0.0 %>
     <tr>
-      <td colspan="5" class="ralign">Tax:</td>
-      <td class="ralign"><%= number_to_currency(@order.tax_amount) %></td>
+      <td colspan="5" class="text-end text-body-secondary">Tax</td>
+      <td class="text-end"><%= number_to_currency(@order.tax_amount) %></td>
     </tr>
   <% end %>
   <% if @order.discount_amount > 0.0 %>
     <tr>
-      <td colspan="5" class="ralign">
+      <td colspan="5" class="text-end text-body-secondary">
         <% unless @order.coupon.nil? %>
           <i>Coupon: <%= link_to @order.coupon.code, edit_admin_store_coupon_path(@order.coupon) %></i> &nbsp; &raquo; &nbsp;
         <% end %>
-        Discount:
+        Discount
       </td>
-      <td class="ralign"><%= number_to_currency(@order.discount_amount * -1.0) %></td>
+      <td class="text-end"><%= number_to_currency(@order.discount_amount * -1.0) %></td>
     </tr>
   <% end %>
   <% if @order.credit_applied > 0.0 %>
     <tr>
-      <td colspan="5" class="ralign">
+      <td colspan="5" class="text-end text-body-secondary">
         <% unless @order.voucher.nil? %>
           <i>Voucher: <%= link_to @order.voucher.code, admin_store_voucher_group_path(@order.voucher.voucher_group_id) %></i> &nbsp; &raquo; &nbsp;
         <% end %>
-        Credit:
+        Credit
       </td>
-      <td class="ralign"><%= number_to_currency(@order.credit_applied * -1.0) %></td>
+      <td class="text-end"><%= number_to_currency(@order.credit_applied * -1.0) %></td>
     </tr>
   <% end %>
   <tr>
-    <td colspan="5" class="ralign"><b>Total:</b></td>
-    <td class="ralign"><b><%= number_to_currency(@order.total) %></b></td>
+    <td colspan="5" class="text-end fw-semibold">Total</td>
+    <td class="text-end fw-semibold"><%= number_to_currency(@order.total) %></td>
   </tr>
+  </tfoot>
 </table>
+</div>
 
 <% unless @order.customer_note.blank? %>
-  <div style="margin-bottom: 20px;">
-    <i class="fa fa-comment-o" style="font-size: 1.8em; float: left; margin-right: 10px;"></i>
-    <b>Customer note: </b></br>
-    <%= @order.customer_note %>
+  <div class="alert alert-secondary d-flex gap-2 mb-4">
+    <i class="fa-regular fa-comment fs-5"></i>
+    <div><strong>Customer note</strong><br><%= @order.customer_note %></div>
   </div>
 <% end %>
-
-<br/>
 
 <div class="row">
   <%
@@ -254,17 +261,21 @@
         Payments
       </div>
       <div class="card-body">
-        <table class="table table-sm">
+        <% if payments.any? %>
+        <table class="table table-sm small">
           <% payments.each do |pmt| %>
             <tr>
-              <td><%= link_to number_to_currency(pmt.amount, negative_format: "(%u%n)"), admin_billing_payment_path(pmt) %></td>
-              <td><%= link_to link_to_user_or_affiliate(pmt) %></td>
-              <td><%= pmt.payable %></td>
+              <td class="text-nowrap"><%= systime_short pmt.created_at %></td>
+              <td><%= link_to_user_or_affiliate(pmt) %></td>
               <td><%= pmt.memo %></td>
-              <td><%= sysdate pmt.created_at %></td>
+              <td class="text-end text-nowrap"><%= link_to number_to_currency(pmt.amount, negative_format: "(%u%n)"), admin_billing_payment_path(pmt),
+                                                       class: ("text-danger" if pmt.amount.negative?) %></td>
             </tr>
           <% end %>
         </table>
+        <% else %>
+          <p class="light">No payments recorded.</p>
+        <% end %>
 
         <%= link_to "New payment", new_admin_billing_payment_path(order_id: @order.id, redirect: request.original_fullpath), class: 'btn btn-sm btn-outline-secondary' %>
       </div>
@@ -281,15 +292,19 @@
               <td><%= shipment.fulfiller.code %></td>
               <td nowrap><%= link_to shipment.to_s, admin_store_shipment_path(shipment) %></td>
               <td class="small">
-                <%= shipment.ship_method.blank? ? '- unavl -' : shipment.ship_method %><br/>
-                <%= shipment.tracking_number %>
+                <%= shipment.ship_method.presence || tag.span("No ship method", class: "light") %>
+                <% if shipment.tracking_number.present? %><div class="admin-mono"><%= shipment.tracking_number %></div><% end %>
               </td>
               <td class="light"><%= systime_short shipment.created_at %></td>
               <td><%= shipment_status(shipment) %></td>
               <td class="text-end">
-                <%= link_to "x", {controller: 'shipments', action: "destroy", id: shipment.id},
-                            method: :delete,
-                            data: {confirm: "Are you sure you want to delete shipment #{shipment}?"} unless shipment.status == 'shipped' %>
+                <% unless shipment.status == 'shipped' %>
+                  <%= link_to({controller: 'shipments', action: "destroy", id: shipment.id},
+                              method: :delete, class: "admin-row-icon", title: "Delete shipment", aria: { label: "Delete shipment" },
+                              data: {confirm: "Delete shipment #{shipment}?"}) do %>
+                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                  <% end %>
+                <% end %>
               </td>
             </tr>
           <% end %>
@@ -340,55 +355,65 @@
 </div>
 
 
-<h3>History</h3>
-<table class="table table-sm">
+<div class="card mb-4">
+<div class="card-header">History</div>
+<table class="table table-sm table-striped mb-0">
+  <thead>
   <tr>
-    <th width="150">Timestamp</th>
+    <th>Date</th>
     <th>User</th>
-    <th>System / Event</th>
-    <th>Amount</th>
-    <th>Actions</th>
+    <th>Event</th>
+    <th class="text-end">Amount</th>
     <th>Comment</th>
+    <th class="actions"></th>
   </tr>
+  </thead>
+  <tbody>
   <% @order.history.each do |item| %>
     <tr>
-      <td><%= systime_short item.created_at %></td>
-      <td class="small light">
+      <td class="text-nowrap"><%= systime_short item.created_at %></td>
+      <td class="small">
         <% unless item.user_id.nil? %>
           <%= link_to item.user.name, admin_system_user_path(item.user) %>
         <% else %>
-          system
+          <span class="light">System</span>
         <% end %>
       </td>
-      <td><b><%= item.system_name %></b> &nbsp; <%= item.event_type %></td>
-      <td><%= number_to_currency(item.amount) unless item.amount.nil? %></td>
-      <td>
-        <% if item.event_type == 'shipment_created' %>
-          <%= link_to "view", admin_store_shipment_path(item.identifier) %>
-        <% elsif item.event_type == 'package_shipped' %>
-          <a href="<%= tracking_url(item.system_name + ":" + item.identifier) %>" target="_new">track</a>
-        <% end %>
-      </td>
+      <td><%= item.event_type.to_s.humanize %> <span class="small text-body-secondary"><%= item.system_name %></span></td>
+      <td class="text-end text-nowrap"><%= number_to_currency(item.amount) unless item.amount.nil? %></td>
       <td>
         <%= item.comment %>
-        <%= item.identifier if item.event_type == 'package_shipped' %>
+        <% if item.event_type == 'package_shipped' %><span class="admin-mono"><%= item.identifier %></span><% end %>
+      </td>
+      <td class="text-nowrap text-end">
+        <% if item.event_type == 'shipment_created' %>
+          <%= link_to "View shipment", admin_store_shipment_path(item.identifier), class: "small" %>
+        <% elsif item.event_type == 'package_shipped' %>
+          <a href="<%= tracking_url(item.system_name + ":" + item.identifier) %>" target="_blank" rel="noopener" class="small">Track</a>
+        <% end %>
       </td>
     </tr>
   <% end %>
   <tr>
-    <% unless @order.submitted.nil? %>
-      <td><%= systime @order.submitted %></td>
-    <% end %>
-    <td>
-      <% unless @order.user_id.nil? %>
-        <%= link_to @order.user.name, admin_system_user_path(@order.user), class: 'small' %>
-      <% end %></td>
-    <td><b>Rhombus</b> &nbsp; order_created</td>
-    <td><%= number_to_currency(@order.total) %></td>
-    <td><%= link_to "email receipt", resend_email_admin_store_order_path(@order) %></td>
-    <td>Order created</td>
+    <td class="text-nowrap"><%= systime_short @order.submitted if @order.submitted %></td>
+    <td class="small">
+      <% if @order.user_id %>
+        <%= link_to @order.user.name, admin_system_user_path(@order.user) %>
+      <% else %>
+        <span class="light">System</span>
+      <% end %>
+    </td>
+    <td>Order created <span class="small text-body-secondary">Rhombus</span></td>
+    <td class="text-end text-nowrap"><%= number_to_currency(@order.total) %></td>
+    <td></td>
+    <td class="text-nowrap text-end">
+      <%= link_to "Email receipt", resend_email_admin_store_order_path(@order), class: "small",
+                  data: { confirm: "Email the order receipt to #{@order.notify_email.presence || "the customer"}?" } %>
+    </td>
   </tr>
+  </tbody>
 </table>
+</div>
 
 
 <form id="frmBatch" action="" method="post">
@@ -398,14 +423,12 @@
 </form>
 
 
-<% content_for :title do %>
-  Orders: <%= @order.id %>
-<% end %>
+<% content_for :title, "Order #{@order.id}" %>
 
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">eCommerce</a></li>
-  <li><%= link_to "#{@order.status.titlecase} orders", admin_store_orders_path(status: @order.status) %></li>
-  <li class="active">#<%= @order.id %></li>
+  <li><%= link_to "#{@order.status.humanize} orders", admin_store_orders_path(status: @order.status) %></li>
+  <li class="active">Order <%= @order.id %></li>
 <% end %>
 
