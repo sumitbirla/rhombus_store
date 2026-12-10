@@ -16,10 +16,17 @@
     <th class="actions">&nbsp;</th>
   </tr>
   <% @product_shipping_rates.each do |rate|
-    c = Country[rate.destination_country_code] %>
+    c = Country[rate.destination_country_code]
+    name = c&.iso_short_name %>
     <tr>
       <td><%= rate.code %></td>
-      <td><%= c.emoji_flag %> <%= c %></td>
+      <td>
+        <% if name %>
+          <%= c.emoji_flag %> <%= name %>
+        <% else %>
+          <span class="admin-mono" title="Not a known country code"><%= rate.destination_country_code.presence || "—" %></span>
+        <% end %>
+      </td>
       <td><%= rate.ship_method %></td>
       <td class="text-center"><%= number_to_currency rate.first_item %></td>
       <td class="text-center"><%= number_to_currency rate.second_item %></td>
