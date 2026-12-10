@@ -88,19 +88,25 @@ class Admin::Store::ReportsController < Admin::BaseController
   end
 
   # Report of users who have placed the most orders
+  # Top customers: orders placed (not cancelled or in error) grouped by the
+  # seller affiliate that placed them, ranked by spend. Orders here almost
+  # never carry a user, so grouping by user lumped them all into one row.
   def user_leaderboard
     sql = <<-EOF
-      select shipping_name, user_id, count(id), sum(total)
-      from store_orders
-      where status in ('submitted', 'completed', 'shipped', 'unshipped')
-      and submitted > '#{@start_date}' and submitted < '#{@end_date}'
-      and sales_channel LIKE '#{@selected_channel}'
-      group by user_id
-      order by count(id) desc;
+      select o.affiliate_id, a.name,
+             count(o.id) as orders,
+             sum(o.total) as revenue,
+             max(o.submitted) as last_ordered
+      from store_orders o
+      left join core_affiliates a on a.id = o.affiliate_id
+      where o.status in ('submitted', 'completed', 'unshipped', 'awaiting_shipment', 'backordered', 'partially_shipped', 'shipped')
+      and o.submitted > '#{@start_date}' and o.submitted < '#{@end_date}'
+      and o.sales_channel LIKE '#{@selected_channel}'
+      group by o.affiliate_id, a.name
+      order by revenue desc
     EOF
 
-    @data = []
-    ActiveRecord::Base.connection.execute(sql).each { |row| @data << row }
+    @data = ActiveRecord::Base.connection.select_all(sql).to_a
   end
 
   # A report showing hot many times a product was purchased
