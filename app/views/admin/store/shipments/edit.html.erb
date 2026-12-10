@@ -1,146 +1,168 @@
-<h2><i class="fa fa-truck"></i> Shipment #<%= @shipment.order_id %>-<%= @shipment.sequence %></h2>
+<h2><i class="fa fa-truck"></i> <%= @shipment.persisted? ? "Edit shipment #{@shipment}" : "New shipment #{@shipment.order_id}-#{@shipment.sequence}" %></h2>
 <hr>
-<%= render 'admin/shared/error_messages', object: @shipment %>
 
-<%= simple_form_for [:admin, :store, @shipment], html: { data: { controller: "store--totals" } } do |f| %>
+<%= simple_form_for [:admin, :store, @shipment], admin_layout: :vertical,
+                    html: { class: "admin-edit", data: { controller: "store--totals" } } do |f| %>
+  <%= render 'admin/shared/error_messages', object: @shipment %>
   <%= f.hidden_field :order_id %>
   <%= f.hidden_field :sequence %>
-  <%= f.hidden_field :status %>
 
-  <table class="table table-striped table-sm table-bordered">
-    <tr>
-      <th>Item</th>
-      <th>Description</th>
-      <th class="calign">Ordered</th>
-      <th class="calign">In stock</th>
-      <th class="calign">Ship Qty</th>
-      <th class="calign">Special Status</th>
-      <th>&nbsp;</th>
-    </tr>
-    <%= f.simple_fields_for :items do |itemf| %>
-      <%
-        item = @shipment.items[itemf.index]
-        avl = item.quantity
-        if @shipment.inventory_transaction.nil?
-          avl = InventoryItem.joins(:inventory_transaction)
-              .where("inv_transactions.archived" => false)
-              .where(sku: item.order_item.product.sku)
-              .sum(:quantity)
-        end
-      %>
-      <tr class="<%= 'table-danger' if avl < item.quantity %>">
-        <td nowrap>
-          <%= itemf.hidden_field :order_item_id %>
-          <%= item.order_item.item_number %></td>
-        <td><%= link_to item.order_item.product.full_name, admin_store_product_path(item.order_item.product_id) %></td>
-        <td class="calign"><%= number_with_delimiter(item.order_item.quantity) %></td>
-        <td class="calign"><%= number_with_delimiter(avl) %></td>
-        <td class="calign"><%= itemf.number_field :quantity, unit_price: (item.order_item ? item.order_item.unit_price : '0.0'), class: "item-qty", style: 'width: 80px; text-align: center;' %></td>
-        <td class="calign"><%= itemf.text_field :special_status %></td>
-        <td><a href="#" class="text-body-secondary" data-remove-row title="Remove"><i class="fa fa-times"></i></a><%= itemf.hidden_field :_destroy, class: 'destroy' %></td>
+  <div class="card mb-4">
+    <div class="card-header">Items</div>
+    <table class="table table-sm mb-0 align-middle">
+      <thead>
+      <tr>
+        <th>Item</th>
+        <th>Description</th>
+        <th class="text-end">Ordered</th>
+        <th class="text-end">In stock</th>
+        <th class="text-end">Ship qty</th>
+        <th>Special status</th>
+        <th></th>
       </tr>
-    <% end %>
-  </table>
-
-
-  <div class="row">
-
-    <div class="col-md-6">
-      <div class="card mb-3 border-primary-subtle card-primary">
-        <div class="card-header">Ship From:</div>
-        <div class="card-body">
-          <%= f.input :ship_from_name, label: 'Name' %>
-          <%= f.input :ship_from_company, label: 'Company' %>
-          <%= f.input :ship_from_street1, label: 'Street 1' %>
-          <%= f.input :ship_from_street2, label: 'Street 2' %>
-          <%= f.input :ship_from_city, label: 'City' %>
-          <%= f.input :ship_from_state, label: 'State' %>
-          <%= f.input :ship_from_zip, label: 'Zipcode' %>
-          <%= f.input :ship_from_country, label: 'Country' %>
-        </div>
-      </div>
-
-      <div class="card mb-3 border-primary-subtle card-primary">
-        <div class="card-header">Shipper Contact:</div>
-        <div class="card-body">
-          <%= f.input :ship_from_email, label: 'Email' %>
-          <%= f.input :ship_from_phone, label: 'Phone' %>
-          <%= f.input :notes, input_html: {class: '', rows: 2} %>
-        </div>
-      </div>
-
-      <div class="card mb-3 border-success-subtle card-success">
-        <div class="card-header"><a href="#" class="float-end" data-action="store--totals#invoice"><i class="fa fa-calculator"></i> update</a>Invoice</div>
-        <div class="card-body">
-          <%= f.input :external_id %>
-          <%= f.input :external_name %>
-          <%= f.input :billing_processed %>
-          <%= f.input :invoice_amount %>
-          <%= f.input :paid %>
-        </div>
-      </div>
-
-    </div>
-
-    <div class="col-md-6">
-
-      <div class="card mb-3 border-primary-subtle card-primary">
-        <div class="card-header">Recipient Address:</div>
-        <div class="card-body">
-          <%= f.input :recipient_name, label: 'Recipient' %>
-          <%= f.input :recipient_company, label: 'Company' %>
-          <%= f.input :recipient_street1, label: 'Street 1' %>
-          <%= f.input :recipient_street2, label: 'Street 2' %>
-          <%= f.input :recipient_city, label: 'City' %>
-          <%= f.input :recipient_state, label: 'State' %>
-          <%= f.input :recipient_zip, label: 'Zipcode' %>
-          <%= f.input :recipient_country, label: 'Country' %>
-        </div>
-      </div>
-
-      <div class="card mb-3 border-success-subtle card-success">
-        <div class="card-header">Shipment Details:</div>
-        <div class="card-body">
-          <%
-            dropship_category = Category.find_by(slug: 'dropshippers')
-            dropshippers = Affiliate.where(id: AffiliateCategory.select(:affiliate_id).where(category_id: dropship_category.id)) unless dropship_category.nil?
-          %>
-          <%= f.input :affiliate_shipping_account, label: "Aff. acct." %>
-          <%= f.input :fulfilled_by_id, collection: dropshippers %>
-          <%= f.input :carrier, collection: ["USPS", "FedEx", "UPS"] %>
-          <%= f.input :ship_method %>
-          <%= f.input :ship_date, as: :datepicker %>
-          <%= f.input :ship_cost %>
-          <%= f.input :tracking_number %>
-          <%= f.input :fulfiller_external_id %>
-          <%= f.input :status, collection: ['cancelled', 'partially_shipped', 'payment_required', 'pending', 'ready_to_ship', 'shipped', 'third_party', 'transmitted', 'void'] %>
-        </div>
-      </div>
-
-    </div>
-
+      </thead>
+      <tbody>
+      <%= f.simple_fields_for :items do |itemf| %>
+        <%
+          item = @shipment.items[itemf.index]
+          product = item.order_item&.product
+          avl = item.quantity
+          if @shipment.inventory_transaction.nil? && product
+            avl = InventoryItem.joins(:inventory_transaction)
+                .where("inv_transactions.archived" => false)
+                .where(sku: product.sku)
+                .sum(:quantity)
+          end
+          short = avl < item.quantity.to_i
+        %>
+        <tr class="<%= 'table-danger' if short %>">
+          <td class="text-nowrap admin-mono small">
+            <%= itemf.hidden_field :order_item_id %>
+            <%= item.order_item&.item_number %>
+          </td>
+          <td>
+            <% if product %>
+              <%= link_to product.full_name, admin_store_product_path(product) %>
+            <% else %>
+              <%= item.order_item&.item_description %> <span class="badge text-bg-danger">Product deleted</span>
+            <% end %>
+          </td>
+          <td class="text-end"><%= number_with_delimiter(item.order_item&.quantity) %></td>
+          <td class="text-end <%= 'text-danger fw-semibold' if short %>" <%= 'title="Not enough stock"'.html_safe if short %>><%= number_with_delimiter(avl) %></td>
+          <td class="text-end" style="width: 7rem;">
+            <%= itemf.number_field :quantity, min: 0, unit_price: (item.order_item ? item.order_item.unit_price : '0.0'),
+                                   class: "item-qty form-control form-control-sm text-end", aria: { label: "Ship quantity" } %>
+          </td>
+          <td style="width: 12rem;"><%= itemf.text_field :special_status, class: "form-control form-control-sm", aria: { label: "Special status" } %></td>
+          <td class="text-end">
+            <a href="#" class="text-body-secondary" data-remove-row title="Remove from shipment" aria-label="Remove from shipment"><i class="fa fa-times"></i></a>
+            <%= itemf.hidden_field :_destroy, class: 'destroy' %>
+          </td>
+        </tr>
+      <% end %>
+      </tbody>
+    </table>
   </div>
 
-  <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
-  &nbsp; &nbsp; <%= f.input_field :skip_inventory, as: :boolean %> skip inventory
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card mb-4">
+        <div class="card-header">Ship from</div>
+        <div class="card-body row g-3">
+          <%= f.input :ship_from_name, label: 'Name', wrapper_html: { class: "col-sm-6 mb-0" } %>
+          <%= f.input :ship_from_company, label: 'Company', wrapper_html: { class: "col-sm-6 mb-0" } %>
+          <%= f.input :ship_from_street1, label: 'Street', wrapper_html: { class: "col-12 mb-0" } %>
+          <%= f.input :ship_from_street2, label: 'Street line 2', wrapper_html: { class: "col-12 mb-0" } %>
+          <%= f.input :ship_from_city, label: 'City', wrapper_html: { class: "col-sm-5 mb-0" } %>
+          <%= f.input :ship_from_state, label: 'State', wrapper_html: { class: "col-sm-3 mb-0" } %>
+          <%= f.input :ship_from_zip, label: 'ZIP', wrapper_html: { class: "col-sm-4 mb-0" } %>
+          <%= f.input :ship_from_country, label: 'Country', wrapper_html: { class: "col-12 mb-0" } %>
+          <%= f.input :ship_from_email, label: 'Contact email', wrapper_html: { class: "col-sm-6 mb-0" } %>
+          <%= f.input :ship_from_phone, label: 'Contact phone', wrapper_html: { class: "col-sm-6 mb-0" } %>
+        </div>
+      </div>
 
+      <div class="card mb-4">
+        <div class="card-header d-flex align-items-center">
+          Invoice
+          <a href="#" class="ms-auto small" data-action="store--totals#invoice" title="Set the amount from the ship quantities and item prices">
+            <i class="fa fa-calculator"></i> Calculate amount
+          </a>
+        </div>
+        <div class="card-body row g-3">
+          <%= f.input :external_id, label: "External ID", wrapper_html: { class: "col-sm-6 mb-0" } %>
+          <%= f.input :external_name, wrapper_html: { class: "col-sm-6 mb-0" } %>
+          <%= f.input :invoice_amount, label: "Invoice amount", wrapper_html: { class: "col-sm-6 mb-0" } do %>
+            <div class="input-group">
+              <span class="input-group-text">$</span>
+              <%= f.number_field :invoice_amount, step: "0.01", value: (format("%.2f", f.object.invoice_amount) if f.object.invoice_amount),
+                                 class: "form-control text-end#{' is-invalid' if f.object.errors[:invoice_amount].any?}" %>
+            </div>
+          <% end %>
+          <div class="col-sm-6 d-flex flex-column justify-content-end gap-1">
+            <%= f.input :billing_processed, label: "Billing processed", wrapper_html: { class: "mb-0" } %>
+            <%= f.input :paid, wrapper_html: { class: "mb-0" } %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card mb-4">
+        <div class="card-header">Ship to</div>
+        <div class="card-body row g-3">
+          <%= f.input :recipient_name, label: 'Name', wrapper_html: { class: "col-sm-6 mb-0" } %>
+          <%= f.input :recipient_company, label: 'Company', wrapper_html: { class: "col-sm-6 mb-0" } %>
+          <%= f.input :recipient_street1, label: 'Street', wrapper_html: { class: "col-12 mb-0" } %>
+          <%= f.input :recipient_street2, label: 'Street line 2', wrapper_html: { class: "col-12 mb-0" } %>
+          <%= f.input :recipient_city, label: 'City', wrapper_html: { class: "col-sm-5 mb-0" } %>
+          <%= f.input :recipient_state, label: 'State', wrapper_html: { class: "col-sm-3 mb-0" } %>
+          <%= f.input :recipient_zip, label: 'ZIP', wrapper_html: { class: "col-sm-4 mb-0" } %>
+          <%= f.input :recipient_country, label: 'Country', wrapper_html: { class: "col-12 mb-0" } %>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-header">Shipping</div>
+        <div class="card-body row g-3">
+          <%= f.input :status, collection: ["pending", "ready_to_ship", "payment_required", "partially_shipped", "transmitted", "third_party", "shipped", "cancelled", "void"].map { |s| [s.humanize, s] }, include_blank: false,
+                      wrapper_html: { class: "col-sm-6 mb-0" } %>
+          <%= f.input :fulfilled_by_id, label: "Fulfilled by", collection: Cache.affiliate_list(:dropshippers),
+                      wrapper_html: { class: "col-sm-6 mb-0" } %>
+          <%= f.input :carrier, collection: ["USPS", "FedEx", "UPS"], wrapper_html: { class: "col-sm-4 mb-0" } %>
+          <%= f.input :ship_method, wrapper_html: { class: "col-sm-8 mb-0" } %>
+          <%= f.input :ship_date, as: :datepicker, wrapper_html: { class: "col-sm-6 mb-0" } %>
+          <%= f.input :ship_cost, wrapper_html: { class: "col-sm-6 mb-0" } do %>
+            <div class="input-group">
+              <span class="input-group-text">$</span>
+              <%= f.number_field :ship_cost, step: "0.01", value: (format("%.2f", f.object.ship_cost) if f.object.ship_cost),
+                                 class: "form-control text-end#{' is-invalid' if f.object.errors[:ship_cost].any?}" %>
+            </div>
+          <% end %>
+          <%= f.input :tracking_number, wrapper_html: { class: "col-sm-6 mb-0" } %>
+          <%= f.input :fulfiller_external_id, label: "Fulfiller external ID", wrapper_html: { class: "col-sm-6 mb-0" } %>
+          <%= f.input :affiliate_shipping_account, label: "Ship on the fulfiller's carrier account", wrapper_html: { class: "col-12 mb-0" } %>
+          <%= f.input :notes, input_html: { rows: 2 }, wrapper_html: { class: "col-12 mb-0" } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex align-items-center gap-3">
+    <%= button_tag "Save shipment", class: "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Saving…"} %>
+    <% if @shipment.new_record? %>
+      <div class="form-check mb-0">
+        <%= f.check_box :skip_inventory, class: "form-check-input", id: "shipment_skip_inventory" %>
+        <label class="form-check-label" for="shipment_skip_inventory">Don't deduct inventory</label>
+      </div>
+    <% end %>
+    <%= link_to "Cancel", (@shipment.persisted? ? admin_store_shipment_path(@shipment) : admin_store_order_path(@shipment.order_id)),
+                class: "btn btn-link text-body-secondary" %>
+  </div>
 <% end %>
 
 
-<% content_for :title do %>
-  Shipment <%= @shipment.order_id %>-<%= @shipment.sequence %>
-<% end %>
-
-
-<% content_for :head do %>
-  <style>
-
-      .bold {
-          font-weight: bold;
-      }
-  </style>
-
-<% end %>
+<% content_for :title, "Shipment #{@shipment.order_id}-#{@shipment.sequence}" %>
 
 
 <% content_for :breadcrumbs do %>

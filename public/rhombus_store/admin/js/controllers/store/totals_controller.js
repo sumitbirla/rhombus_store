@@ -46,6 +46,7 @@ export default class extends Controller {
 
     let total = 0
     this.element.querySelectorAll(".item-qty").forEach((qty) => {
+      if (qty.closest("tr")?.hidden) return
       const unit = parseFloat(qty.getAttribute("unit_price"))
       const count = parseFloat(qty.value)
       if (!isNaN(unit) && !isNaN(count)) total += unit * count
