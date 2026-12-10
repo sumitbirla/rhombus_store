@@ -1,0 +1,69 @@
+<h2><i class="fa fa-truck"></i> Shipments by fulfiller</h2>
+<hr>
+
+<form action="" method="get" class="d-flex flex-wrap gap-2 align-items-center mb-3">
+  Date range:
+  <input type="text" class="date-field" name="start_date" value="<%= @start_date %>">
+  to
+  <input type="text" class="date-field" name="end_date" value="<%= @end_date %>">
+  <button class="btn btn-success btn-sm">Filter</button>
+</form>
+
+<div class="table-responsive">
+<table class="table table-striped table-sm">
+  <thead>
+  <tr>
+    <th>Fulfiller</th>
+    <% @statuses.each do |status| %>
+      <th class="text-end"><%= shipment_status(status) %></th>
+    <% end %>
+    <th class="text-end">Total</th>
+    <th class="text-end">Share</th>
+  </tr>
+  </thead>
+  <tbody>
+  <% @fulfillers.each do |f| %>
+    <tr>
+      <td>
+        <% if f[:id] %>
+          <%= link_to f[:name] || "Affiliate ##{f[:id]}", admin_store_shipments_path(fulfilled_by_id: f[:id]), title: "All of this fulfiller's shipments" %>
+        <% else %>
+          <span class="light">No fulfiller</span>
+        <% end %>
+      </td>
+      <% @statuses.each do |status| %>
+        <% n = f[:counts][status].to_i %>
+        <td class="text-end <%= 'text-body-tertiary' if n.zero? %>"><%= n.zero? ? "—" : number_with_delimiter(n) %></td>
+      <% end %>
+      <td class="text-end fw-semibold"><%= number_with_delimiter f[:total] %></td>
+      <td class="text-end text-body-secondary"><%= number_to_percentage(100.0 * f[:total] / @grand_total, precision: 1) %></td>
+    </tr>
+  <% end %>
+  <% if @fulfillers.empty? %>
+    <tr><td colspan="3" class="text-body-secondary">No shipments created between <%= @start_date %> and <%= @end_date %>.</td></tr>
+  <% end %>
+  </tbody>
+  <% if @fulfillers.many? %>
+    <tfoot>
+    <tr class="fw-semibold">
+      <td>Total</td>
+      <% @statuses.each do |status| %>
+        <td class="text-end"><%= number_with_delimiter @status_totals[status] %></td>
+      <% end %>
+      <td class="text-end"><%= number_with_delimiter @grand_total %></td>
+      <td></td>
+    </tr>
+    </tfoot>
+  <% end %>
+</table>
+</div>
+<p class="small text-body-secondary">Shipments created in the date range, by current status. Only statuses that occur in the range are shown, most common first.</p>
+
+
+<% content_for :title, "Shipments by fulfiller" %>
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">eCommerce</a></li>
+  <li><%= link_to "Reports", admin_store_reports_path %></li>
+  <li class="active">Shipments by fulfiller</li>
+<% end %>

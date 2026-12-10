@@ -327,17 +327,27 @@ class Admin::Store::ReportsController < Admin::BaseController
   end
 
   # Report showing number of shipments for each fulfiller, and the states of the shipments
+  # Shipments created in the date range, per fulfiller and status. Grouped
+  # by fulfiller id (two affiliates can share a name); shipments with no
+  # fulfiller get their own row.
   def shipments
     sql = <<-EOF
-		select aff.id as affiliate_id, aff.name as affiliate_name, shp.status, count(shp.status) as total
-		from store_shipments shp
-		join core_affiliates aff on aff.id = shp.fulfilled_by_id
-		where shp.created_at > '#{@start_date}' and shp.created_at < '#{@end_date}'
-		group by shp.fulfilled_by_id, shp.status;
+      select shp.fulfilled_by_id as affiliate_id, aff.name as affiliate_name, shp.status, count(*) as total
+      from store_shipments shp
+      left join core_affiliates aff on aff.id = shp.fulfilled_by_id
+      where shp.created_at > '#{@start_date}' and shp.created_at < '#{@end_date}'
+      group by shp.fulfilled_by_id, aff.name, shp.status
     EOF
 
-    @data = []
-    ActiveRecord::Base.connection.execute(sql).each(as: :hash) { |row| @data << row }
+    rows = ActiveRecord::Base.connection.select_all(sql).to_a
+    status_totals = rows.each_with_object(Hash.new(0)) { |r, h| h[r["status"]] += r["total"].to_i }
+    @statuses = status_totals.sort_by { |st, n| [-n, st.to_s] }.map(&:first)
+    @status_totals = status_totals
+    @fulfillers = rows.group_by { |r| r["affiliate_id"] }.map do |id, rs|
+      counts = rs.to_h { |r| [r["status"], r["total"].to_i] }
+      { id: id, name: rs.first["affiliate_name"], counts: counts, total: counts.values.sum }
+    end.sort_by { |f| -f[:total] }
+    @grand_total = status_totals.values.sum
   end
 
   # Report showing overdue shipments
