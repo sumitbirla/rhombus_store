@@ -1,43 +1,71 @@
-<%= render 'admin/shared/report_filter' %>
+<% total_units = @data.sum { |r| r["units"].to_i } %>
+<% total_orders = @data.sum { |r| r["orders"].to_i } %>
+<% total_revenue = @data.sum { |r| r["revenue"].to_f } %>
 
-<h2>Product Sales</h2>
-
-<b>Total sold: <%= number_with_delimiter @data.sum { |x| x[5] } %></b><br><br>
-
-
-
-<table class="table table-striped table-sm">
-  <tr>
-    <th>Customer</th>
-    <th>Email</th>
-    <th>Location</th>
-    <th>Item</th>
-    <th class="text-end">Total Ordered</th>
-    <th class="text-end">Average Order Value</th>
-    <th class="text-end">Last Ordered</th>
-  </tr>
-  <% @data.each do |row| %>
-    <tr>
-      <td><%= link_to row[1], admin_system_user_path(row[0], q: :orders) %></td>
-      <td><%= row[8] %></td>
-      <td><%= row[2] %>, <%= row[3] %></td>
-      <td><%= row[4] %></td>
-      <td class="text-end"><%= number_with_delimiter row[5] %></td>
-      <td class="text-end"><%= number_to_currency row[6] %></td>
-      <td class="text-end"><%= row[7] %></td>
-    </tr>
-  <% end %>
-</table>
-
-
-
-<%= content_for :title do %>
-  Product Sales
+<h2 class="mb-1"><i class="fa fa-users"></i> Who ordered this product</h2>
+<% if @product %>
+  <div class="mb-3">
+    <%= link_to @product.name.strip, admin_store_product_path(@product) %>
+    <span class="admin-mono small text-body-secondary ms-1"><%= @product.item_number %></span>
+  </div>
+<% else %>
+  <div class="alert alert-warning">No product with ID <%= params[:product_id].to_i %>.</div>
 <% end %>
 
+<%= render 'admin/shared/report_filter', affiliate: false %>
+
+<div class="row g-3 mb-3">
+  <% [["Units sold", number_with_delimiter(total_units)], ["Orders", number_with_delimiter(total_orders)],
+      ["Revenue", number_to_currency(total_revenue)], ["Sellers", number_with_delimiter(@data.size)]].each do |label, value| %>
+    <div class="col-6 col-md-3">
+      <div class="card"><div class="card-body py-2">
+        <div class="small text-body-secondary"><%= label %></div>
+        <div class="fs-5 fw-semibold"><%= value %></div>
+      </div></div>
+    </div>
+  <% end %>
+</div>
+
+<table class="table table-striped table-sm">
+  <thead>
+  <tr>
+    <th>Seller</th>
+    <th class="text-end">Orders</th>
+    <th class="text-end">Units</th>
+    <th class="text-end">Revenue</th>
+    <th class="text-end" title="Distinct ship-to names">Recipients</th>
+    <th class="text-end">Last ordered</th>
+  </tr>
+  </thead>
+  <tbody>
+  <% @data.each do |row| %>
+    <tr>
+      <td>
+        <% if row["affiliate_id"] %>
+          <%= link_to row["name"] || "Affiliate ##{row['affiliate_id']}", admin_system_affiliate_path(row["affiliate_id"]) %>
+        <% else %>
+          <span class="light">No seller</span>
+        <% end %>
+      </td>
+      <td class="text-end"><%= number_with_delimiter row["orders"] %></td>
+      <td class="text-end"><%= number_with_delimiter row["units"] %></td>
+      <td class="text-end"><%= number_to_currency row["revenue"] %></td>
+      <td class="text-end"><%= number_with_delimiter row["recipients"] %></td>
+      <td class="text-end text-nowrap"><%= systime_short row["last_ordered"] %></td>
+    </tr>
+  <% end %>
+  <% if @data.empty? %>
+    <tr><td colspan="6" class="text-body-secondary">No shipped orders for this product between <%= @start_date %> and <%= @end_date %>.</td></tr>
+  <% end %>
+  </tbody>
+</table>
+<p class="small text-body-secondary">Shipped orders only. Revenue is quantity × the order's unit price.</p>
+
+
+<% content_for :title, @product ? "Who ordered #{@product.item_number}" : "Product sales" %>
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">eCommerce</a></li>
   <li><%= link_to "Reports", admin_store_reports_path %></li>
-  <li class="active">Product Sales</li>
+  <li class="active">Who ordered this product</li>
 <% end %>

@@ -3,9 +3,11 @@
 
   Sales channel: &nbsp;
   <%= select_tag(:sales_channel, options_for_select(@sales_channels, @selected_channel), prompt: "-- all channels --") %>
-  &middot;
-  Affiliate:
-  <%= select_tag(:affiliate_id, options_from_collection_for_select(Cache.affiliate_list(:dropshippers), :id, :name, params[:affiliate_id]), prompt: "-- all affiliates --") %>
+  <% unless local_assigns[:affiliate] == false %>
+    &middot;
+    Affiliate:
+    <%= select_tag(:affiliate_id, options_from_collection_for_select(Cache.affiliate_list(:dropshippers), :id, :name, params[:affiliate_id]), prompt: "-- all affiliates --") %>
+  <% end %>
   &middot;
   Date range: &nbsp;
   <input type="text" class="date-field" name="start_date" value="<%= @start_date %>"> &nbsp;

@@ -41,23 +41,31 @@ class Admin::Store::ReportsController < Admin::BaseController
     ActiveRecord::Base.connection.execute(sql).each { |row| @data << row }
   end
 
+  # Who ordered one product: shipped orders grouped by the seller (affiliate)
+  # that placed them. Orders here almost never carry a user, so grouping by
+  # user (as this report used to) found nothing.
   def product_sales_by_user
+    @product = Product.find_by(id: params[:product_id].to_i)
+
     sql = <<-EOF
-      select distinct o.user_id, u.`name`, o.shipping_city, o.shipping_state, oi.item_number, sum(oi.quantity) as 'total_quantity_ordered', 
-      avg(o.total) as 'average_order_amount', DATE(o.submitted) as 'last ordered', u.email 
+      select o.affiliate_id, a.name,
+             count(distinct o.id) as orders,
+             sum(oi.quantity) as units,
+             sum(oi.quantity * oi.unit_price) as revenue,
+             count(distinct o.shipping_name) as recipients,
+             max(o.submitted) as last_ordered
       from store_orders o
       join store_order_items oi on oi.order_id = o.id
-      join core_users u on o.user_id = u.id
+      left join core_affiliates a on a.id = o.affiliate_id
       where oi.product_id = #{params[:product_id].to_i}
       and o.status = 'shipped'
       and o.submitted > '#{@start_date}' and o.submitted < '#{@end_date}'
       and o.sales_channel LIKE '#{@selected_channel}'
-      group by o.user_id
-      order by sum(oi.quantity) desc, o.submitted DESC;
+      group by o.affiliate_id, a.name
+      order by units desc, last_ordered desc
     EOF
 
-    @data = []
-    ActiveRecord::Base.connection.execute(sql).each { |row| @data << row }
+    @data = ActiveRecord::Base.connection.select_all(sql).to_a
   end
 
   def product_sales_by_affiliate
