@@ -42,7 +42,7 @@ class Coupon < ActiveRecord::Base
 
   def amount_xor_percent
     if !(discount_amount.blank? ^ discount_percent.blank?)
-      errors[:base] << "Specify a discount amount or percent, not both"
+      errors.add(:base, "Enter a discount amount or a discount percent (one of them, not both)")
     end
   end
 end

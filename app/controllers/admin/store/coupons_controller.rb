@@ -12,7 +12,7 @@ class Admin::Store::CouponsController < Admin::BaseController
 
   def new
     @redirect = params[:redirect]
-    @coupon = authorize Coupon.new(code: 'New Coupon', times_used: 0, max_per_user: 1, product_id: params[:product_id], daily_deal_id: params[:daily_deal_id])
+    @coupon = authorize Coupon.new(times_used: 0, max_per_user: 1, product_id: params[:product_id], daily_deal_id: params[:daily_deal_id])
     render 'edit'
   end
 
@@ -20,8 +20,8 @@ class Admin::Store::CouponsController < Admin::BaseController
     @coupon = authorize Coupon.new(coupon_params)
 
     if @coupon.save
-      unless params[:redirect].blank?
-        redirect_to params[:redirect]
+      if (back = url_from(params[:redirect].presence))
+        redirect_to back
       else
         redirect_to action: 'index', notice: 'Coupon was successfully created.'
       end
@@ -44,8 +44,8 @@ class Admin::Store::CouponsController < Admin::BaseController
     @coupon = authorize Coupon.find(params[:id])
 
     if @coupon.update(coupon_params)
-      unless params[:redirect].blank?
-        redirect_to params[:redirect]
+      if (back = url_from(params[:redirect].presence))
+        redirect_to back
       else
         redirect_to action: 'index', notice: 'Coupon was successfully updated.'
       end
