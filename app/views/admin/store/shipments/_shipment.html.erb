@@ -12,8 +12,8 @@
   <td class="small">
     <% qty = shipment.items.collect(&:quantity).sum %>
     <% if shipment.items.length == 1 && shipment.items[0].order_item %>
-      <span class="admin-mono"><%= shipment.items[0].order_item.item_number %></span>
-      <% if qty > 1 %><span class="text-body-secondary">× <%= qty %></span><% end %>
+      <span class="admin-mono text-nowrap"><%= shipment.items[0].order_item.item_number %></span>
+      <% if qty > 1 %><span class="text-body-secondary text-nowrap">× <%= qty %></span><% end %>
     <% else %>
       <span class="text-body-secondary"><%= pluralize(qty, "item") %></span>
     <% end %>
