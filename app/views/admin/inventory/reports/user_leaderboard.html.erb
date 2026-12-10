@@ -23,7 +23,7 @@
   <tr>
     <th>Customer</th>
     <th class="text-center">Orders</th>
-    <th class="ralign">Revenue</th>
+    <th class="text-end">Revenue</th>
   </tr>
   <% @data.each do |row|
     qty_total += row[2]
@@ -37,13 +37,13 @@
         <% end %>
       </td>
       <td class="text-center"><%= row[2] %></td>
-      <td class="ralign"><%= number_to_currency row[3] %></td>
+      <td class="text-end"><%= number_to_currency row[3] %></td>
     </tr>
   <% end %>
   <tr>
     <td colspan="1"></td>
     <td class="text-center"><b><%= number_with_delimiter qty_total %></b></td>
-    <td class="ralign"><b><%= number_to_currency amount_total %></b></td>
+    <td class="text-end"><b><%= number_to_currency amount_total %></b></td>
   </tr>
 </table>
 

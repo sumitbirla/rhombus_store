@@ -1,12 +1,12 @@
 <div class="float-end">
   <%= link_to "print", admin_inventory_purchase_orders_print_batch_path, class: "print-link btn btn-sm btn-outline-secondary print-link", "print-format" => "pdf" %>
   <%= link_to edit_admin_inventory_purchase_order_path(@purchase_order), class: "btn btn-sm btn-outline-secondary" do %>
-    <i class="fa fa-edit"></i> edit
+    <i class="fa-regular fa-pen-to-square"></i> edit
   <% end %>
 </div>
 
 <h2>
-  <i class="fa fa-file-text-o"></i>&nbsp; Purchase Order #<%= @purchase_order.id %> &nbsp;
+  <i class="fa-regular fa-file-lines"></i>&nbsp; Purchase Order #<%= @purchase_order.id %> &nbsp;
   <%= po_status @purchase_order, 'large' %>
 </h2>
 <hr/>

@@ -18,8 +18,8 @@
       <tr>
         <td><%= item.item_number %></td>
         <td><%= item.description %></td>
-        <td class="calign"><%= item.quantity %></td>
-        <td class="calign"><%= item.quantity_received %></td>
+        <td class="text-center"><%= item.quantity %></td>
+        <td class="text-center"><%= item.quantity_received %></td>
         <td><input class="col-md-5" type="text" name="recv-<%= item.id %>" value=""/></td>
       </tr>
     <% end %>

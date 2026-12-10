@@ -17,7 +17,7 @@
     <% end %>
   </td>
   <td class="text-center"><%= order_status m %></td>
-  <td class="actions ralign">
+  <td class="actions text-end">
     <% if m.status == 'open' %>
       <%= form_for [:admin, :store, m] do |f| %>
         <%= f.hidden_field :day %>

@@ -31,7 +31,7 @@
 <table class="table table-sm table-striped items">
   <tr>
     <th>Item:</th>
-    <th class="calign">Quantity:</th>
+    <th class="text-center">Quantity:</th>
     <th>Preview:</th>
     <td>PDF:</td>
   </tr>
@@ -42,7 +42,7 @@
   %>
     <tr>
       <td><%= item.item_number.upcase %></td>
-      <td class="calign"><%= item.quantity %></td>
+      <td class="text-center"><%= item.quantity %></td>
       <td><img src="<%= cdn_image_url image_path, 400, 200, 0 %>" class="img-polaroid"/></a>
       </td>
       <td>
@@ -57,7 +57,7 @@
 
 <% unless @order.customer_note.blank? %>
   <div style="margin-bottom: 20px;">
-    <i class="fa fa-comment-o" style="font-size: 1.8em; float: left; margin-right: 10px;"></i>
+    <i class="fa-regular fa-comment" style="font-size: 1.8em; float: left; margin-right: 10px;"></i>
     <b>Customer note: </b></br>
     <%= @order.customer_note %>
   </div>

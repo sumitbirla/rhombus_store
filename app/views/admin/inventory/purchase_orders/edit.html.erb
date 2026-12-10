@@ -3,7 +3,7 @@
   @suppliers = Affiliate.joins(:categories).order(:name).where(active: true).where("core_categories.slug = 'suppliers'")
 %>
 <h2>
-  <i class="fa fa-file-text-o"></i>&nbsp;
+  <i class="fa-regular fa-file-lines"></i>&nbsp;
   <% if @purchase_order.id.nil? %>
     New Purchase Order
   <% else %>

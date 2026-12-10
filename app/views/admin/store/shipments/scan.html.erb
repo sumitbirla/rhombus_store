@@ -19,8 +19,8 @@
       <tr>
         <th>Item</th>
         <th>Description</th>
-        <th class="calign">Qty.</th>
-        <th class="calign">Scanned</th>
+        <th class="text-center">Qty.</th>
+        <th class="text-center">Scanned</th>
       </tr>
       <% @shipment.items.each do |item|
         upc = upc_list.find { |x| x.item == item.item_number } %>
@@ -32,8 +32,8 @@
               &nbsp; (<span><%= item.affiliate %></span>)
             <% end %>
           </td>
-          <td class="calign"><%= item.quantity %></td>
-          <td class="calign" id="<%= upc.code %>"><%= @scans[upc.code] unless @scans.nil? %></td>
+          <td class="text-center"><%= item.quantity %></td>
+          <td class="text-center" id="<%= upc.code %>"><%= @scans[upc.code] unless @scans.nil? %></td>
         </tr>
       <% end %>
     </table>

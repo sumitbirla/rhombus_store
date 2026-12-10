@@ -27,7 +27,7 @@ module OrderHelper
     else
       str += "<span class='badge text-bg-warning'>inactive</span> "
     end
-    str += "<i class='fa fa-eye-slash'></i>" if product.hidden
+    str += "<i class='far fa-eye-slash'></i>" if product.hidden
     str.html_safe
   end
 

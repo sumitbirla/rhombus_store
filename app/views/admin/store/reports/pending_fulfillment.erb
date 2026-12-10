@@ -1,5 +1,5 @@
 <h2>
-  <span class="float-end light"><i class="fa fa-clock-o"> <%= systime DateTime.now %></i></span>
+  <span class="float-end light"><i class="fa-regular fa-clock"> <%= systime DateTime.now %></i></span>
   Pending Fulfillment
 </h2>
 
@@ -16,7 +16,7 @@
     <th>SKU</th>
     <th>Item</th>
     <th>Label</th>
-    <th class="calign">Quantity</th>
+    <th class="text-center">Quantity</th>
     <th></th>
   </tr>
   <% @data.each do |row|
@@ -34,7 +34,7 @@
           <span class="light">- not set -</span>
         <% end %>
       </td>
-      <td class="calign"><%= number_to_human row[5] %></td>
+      <td class="text-center"><%= number_to_human row[5] %></td>
       <td>
         <%= link_to Cache.setting('System', 'Static Files Url') + pdf_path, target: '_blank' do %>
           <i class="fa fa-download"></i> pdf
@@ -44,7 +44,7 @@
   <% end %>
   <tr>
     <td colspan="3"></td>
-    <td class="calign"><b><%= number_to_human total %></b></td>
+    <td class="text-center"><b><%= number_to_human total %></b></td>
     <td></td>
   </tr>
 </table>

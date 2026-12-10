@@ -3,7 +3,7 @@
   <td><input type="checkbox" name="affiliate_product_id[]" value="<%= ap.id %>"></td>
   <td>
     <% if ap.hidden %>
-      <i class="fa fa-eye-slash"></i>
+      <i class="fa-regular fa-eye-slash"></i>
     <% end %>
   </td>
   <td><%= link_to ap.product.item_number, admin_store_product_path(ap.product) %></td>

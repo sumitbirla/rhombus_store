@@ -4,8 +4,8 @@
   <tr>
     <th>SKU</th>
     <th>Description</th>
-    <th class="ralign">Qty In Stock</th>
-    <th class="ralign">Location</th>
+    <th class="text-end">Qty In Stock</th>
+    <th class="text-end">Location</th>
   </tr>
   <% @data.each do |row|
     pname = row[:name]
@@ -13,8 +13,8 @@
     <tr>
       <td><%= row[:sku] %></td>
       <td><%= link_to pname, admin_store_product_path(id: row[:product_id]) %></td>
-      <td class="ralign"><%= number_with_delimiter row[:quantity] %></td>
-      <td class="ralign"><%= row[:location] %></td>
+      <td class="text-end"><%= number_with_delimiter row[:quantity] %></td>
+      <td class="text-end"><%= row[:location] %></td>
     </tr>
   <% end %>
 </table>

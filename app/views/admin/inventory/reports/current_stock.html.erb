@@ -8,12 +8,12 @@
   <tr>
     <th>SKU</th>
     <th>Description</th>
-    <th class="ralign">Qty In Stock</th>
-    <th class="ralign">Retail Price</th>
-    <th class="ralign">Retail Value</th>
+    <th class="text-end">Qty In Stock</th>
+    <th class="text-end">Retail Price</th>
+    <th class="text-end">Retail Value</th>
     <th>Supplier</th>
-    <th class="ralign">Supplier Price</th>
-    <th class="ralign">Total Cost</th>
+    <th class="text-end">Supplier Price</th>
+    <th class="text-end">Total Cost</th>
   </tr>
   <% @data.each do |row|
     pname = row[:name]
@@ -21,12 +21,12 @@
     <tr>
       <td><%= row[:sku] %></td>
       <td><%= link_to pname, admin_store_product_path(id: row[:product_id]) %></td>
-      <td class="ralign"><%= number_with_delimiter row[:quantity] %></td>
-      <td class="ralign"><%= number_to_currency row[:retail_price] %></td>
-      <td class="ralign"><%= number_to_currency(row[:quantity] * row[:retail_price]) %></td>
+      <td class="text-end"><%= number_with_delimiter row[:quantity] %></td>
+      <td class="text-end"><%= number_to_currency row[:retail_price] %></td>
+      <td class="text-end"><%= number_to_currency(row[:quantity] * row[:retail_price]) %></td>
       <td><%= link_to row[:supplier_name], admin_system_affiliate_path(id: row[:supplier_id]) unless row[:supplier_id].nil? %></td>
-      <td class="ralign"><%= number_to_currency row[:supplier_price] %></td>
-      <td class="ralign"><%= number_to_currency(row[:quantity] * (row[:supplier_price] || 0.0)) %></td>
+      <td class="text-end"><%= number_to_currency row[:supplier_price] %></td>
+      <td class="text-end"><%= number_to_currency(row[:quantity] * (row[:supplier_price] || 0.0)) %></td>
     </tr>
   <% end %>
 </table>

@@ -17,8 +17,8 @@
     <% end %>
     <th>Item</th>
     <th>Title</th>
-    <th class="ralign">Qty Sold</th>
-    <th class="ralign">Revenue</th>
+    <th class="text-end">Qty Sold</th>
+    <th class="text-end">Revenue</th>
   </tr>
   <% @data.each do |row| %>
     <tr>
@@ -27,8 +27,8 @@
       <% end %>
       <td><%= row[1] %></td>
       <td><%= row[2] %></td>
-      <td class="ralign"><%= number_with_delimiter row[3] %></td>
-      <td class="ralign"><%= number_to_currency row[5] %></td>
+      <td class="text-end"><%= number_with_delimiter row[3] %></td>
+      <td class="text-end"><%= number_to_currency row[5] %></td>
     </tr>
   <% end %>
 </table>

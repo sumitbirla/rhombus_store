@@ -4,22 +4,22 @@
 
 <div class="dropdown float-end">
   <a class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" href="#">
-    <i class="fa fa-hand-o-right"></i> Select Action
+    <i class="fa-regular fa-hand-point-right"></i> Select Action
   </a>
   <ul class="dropdown-menu" role="menu">
     <li>
       <%= link_to deals_email_path(uuid: @daily_deal.uuid), target: "_new", class: "dropdown-item" do %>
-        <i class="fa fa-envelope-o"></i> Email Preview
+        <i class="fa-regular fa-envelope"></i> Email Preview
       <% end %>
     </li>
     <li>
       <%= link_to new_admin_marketing_email_blast_path(daily_deal_id: @daily_deal.id), class: "dropdown-item" do %>
-        <i class="fa fa-send-o"></i> Email Blast
+        <i class="fa-regular fa-paper-plane"></i> Email Blast
       <% end %>
     </li>
     <li>
       <%= link_to edit_admin_store_daily_deal_path(@daily_deal), class: "dropdown-item" do %>
-        <i class="fa fa-edit"></i> Edit
+        <i class="fa-regular fa-pen-to-square"></i> Edit
       <% end %>
     </li>
     <li>
@@ -36,7 +36,7 @@
 </div>
 
 
-<h3><i class="fa fa-star-o"></i>&nbsp; <%= @daily_deal.short_tag_line %></h3>
+<h3><i class="fa-regular fa-star"></i>&nbsp; <%= @daily_deal.short_tag_line %></h3>
 <h4><%= @daily_deal.title %></h4>
 <hr/>
 
@@ -75,7 +75,7 @@
   <table class="table table-sm table-bordered summary">
     <tr>
       <td>PermaLink</td>
-      <td><i class="fa fa-globe"></i> <a tager="_new" href="<%= web_url %>/deals/<%= @daily_deal.slug %>"><%= web_url %>
+      <td><i class="fa-solid fa-earth-americas"></i> <a tager="_new" href="<%= web_url %>/deals/<%= @daily_deal.slug %>"><%= web_url %>
         /deals/<%= @daily_deal.slug %></a></td>
     </tr>
     <%= obj_property @daily_deal, :start_time %>
