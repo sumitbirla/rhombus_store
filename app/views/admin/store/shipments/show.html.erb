@@ -77,37 +77,51 @@
     <span class="badge text-bg-success"><i class="fa fa-check"></i> Paid</span>
   <% end %>
   <span>Order <%= link_to @shipment.order_id, admin_store_order_path(@shipment.order_id) %></span>
-  <% unless @shipment.fulfiller.nil? %>
-    <span>· Fulfilled by <%= link_to @shipment.fulfiller, admin_system_affiliate_path(@shipment.fulfiller) %></span>
-  <% end %>
   <span title="<%= systime @shipment.created_at %>">· Created <%= time_ago_in_words(@shipment.created_at) %> ago</span>
 </div>
 
+<%
+  service = [@shipment.carrier, @shipment.ship_method].compact_blank.join(" ")
+  fulfiller = @shipment.fulfiller
+  # The fulfiller's name is usually the first ship-from line: link that line instead of repeating it.
+  from_name = ship_from.first
+  from_name_linked = fulfiller && from_name.to_s.casecmp?(fulfiller.name.to_s)
+%>
+<div class="d-flex flex-column flex-md-row align-items-stretch gap-2 gap-md-3 mb-3">
+  <div class="flex-fill border rounded bg-body-tertiary p-3" style="flex-basis: 0">
+    <div class="small text-body-secondary fw-semibold mb-1"><i class="fa-solid fa-warehouse fa-fw"></i> Ship from</div>
+    <% if ship_from.any? %>
+      <div class="fw-semibold"><%= from_name_linked ? link_to(from_name, admin_system_affiliate_path(fulfiller)) : from_name %></div>
+      <%= safe_join ship_from.drop(1), tag.br %>
+      <% if fulfiller && !from_name_linked %>
+        <div class="small text-body-secondary mt-1">Fulfilled by <%= link_to fulfiller, admin_system_affiliate_path(fulfiller) %></div>
+      <% end %>
+    <% else %>
+      <span class="light">Not set</span>
+    <% end %>
+  </div>
+
+  <div class="d-flex flex-md-column align-items-center justify-content-center gap-2 text-center">
+    <i class="fa-solid fa-arrow-right-long fa-3x text-primary d-none d-md-inline" aria-hidden="true"></i>
+    <i class="fa-solid fa-arrow-down-long fa-2x text-primary d-md-none" aria-hidden="true"></i>
+    <% if service.present? %>
+      <span class="small text-body-secondary text-nowrap"><%= service %></span>
+    <% end %>
+  </div>
+
+  <div class="flex-fill border border-primary-subtle rounded bg-primary-subtle p-3" style="flex-basis: 0">
+    <div class="small text-primary-emphasis fw-semibold mb-1"><i class="fa-solid fa-location-dot fa-fw"></i> Ship to</div>
+    <% if ship_to.any? %>
+      <div class="fw-semibold"><%= ship_to.first %></div>
+      <%= safe_join ship_to.drop(1), tag.br %>
+    <% else %>
+      <span class="light">Not set</span>
+    <% end %>
+  </div>
+</div>
+
+<% if seller_rows.any? || @shipment.notes.present? %>
 <div class="row g-3 mb-3">
-  <div class="col-md-6 col-xl-4">
-    <div class="card h-100">
-      <div class="card-header">Ship from</div>
-      <div class="card-body">
-        <% if ship_from.any? %>
-          <%= safe_join ship_from, tag.br %>
-        <% else %>
-          <span class="light">Not set</span>
-        <% end %>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-6 col-xl-4">
-    <div class="card h-100">
-      <div class="card-header">Ship to</div>
-      <div class="card-body">
-        <% if ship_to.any? %>
-          <%= safe_join ship_to, tag.br %>
-        <% else %>
-          <span class="light">Not set</span>
-        <% end %>
-      </div>
-    </div>
-  </div>
   <% if seller_rows.any? %>
     <div class="col-md-6 col-xl-4">
       <div class="card h-100">
@@ -130,6 +144,7 @@
     </div>
   <% end %>
 </div>
+<% end %>
 
 <%
   item_count = @shipment.items.select { |x| x.quantity > 0 }.count
