@@ -92,7 +92,7 @@
 
   <div class="col-md-4">
     <div class="card mb-3 border-info-subtle card-info">
-      <div class="card-header">Shipping Information</div>
+      <div class="card-header">Ship to</div>
       <div class="card-body">
         <% unless @order.shipping_name.blank? %>
           <%= raw @order.shipping_company + '<br/>' unless @order.shipping_company.blank? %>
@@ -111,7 +111,7 @@
 
   <div class="col-md-4">
     <div class="card mb-3 border-info-subtle card-info">
-      <div class="card-header">Billing Information</div>
+      <div class="card-header">Bill to</div>
       <div class="card-body">
         <% unless @order.billing_street1.blank? %>
           <%= @order.billing_name %><br/>
