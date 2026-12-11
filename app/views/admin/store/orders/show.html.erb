@@ -151,17 +151,6 @@
         <% if @order.notify_email.present? %>
           <div class="text-break"><i class="fa fa-envelope fa-fw text-body-tertiary"></i> <%= mail_to @order.notify_email %></div>
         <% end %>
-
-        <% if @order.extra_properties.any? %>
-        <table class="table table-sm small mt-2 mb-0">
-          <% @order.extra_properties.each do |ep| %>
-            <tr>
-              <td nowrap><%= ep.name %></td>
-              <td><%= ep.value %></td>
-            </tr>
-          <% end %>
-        </table>
-        <% end %>
       </div>
     </div>
   </div>
@@ -286,17 +275,19 @@
     <div class="card mb-3 border-info-subtle card-info">
       <div class="card-header"><%= @order.shipments.length == 0 ? 'Inventory Required' : 'Shipments' %></div>
       <div class="card-body">
-        <table class="table table-sm">
+        <table class="table table-sm align-middle">
           <% @order.shipments.each do |shipment| %>
             <tr>
               <td><%= shipment.fulfiller.code %></td>
-              <td nowrap><%= link_to shipment.to_s, admin_store_shipment_path(shipment) %></td>
+              <td class="text-nowrap">
+                <%= link_to shipment.to_s, admin_store_shipment_path(shipment) %>
+                <div><%= shipment_status(shipment) %></div>
+              </td>
               <td class="small">
                 <%= shipment.ship_method.presence || tag.span("No ship method", class: "light") %>
-                <% if shipment.tracking_number.present? %><div class="admin-mono"><%= shipment.tracking_number %></div><% end %>
+                <% if shipment.tracking_number.present? %><div class="admin-mono admin-break"><%= shipment.tracking_number %></div><% end %>
               </td>
-              <td class="light"><%= systime_short shipment.created_at %></td>
-              <td><%= shipment_status(shipment) %></td>
+              <td class="light small"><%= systime_short shipment.created_at %></td>
               <td class="text-end">
                 <% unless shipment.status == 'shipped' %>
                   <%= link_to({controller: 'shipments', action: "destroy", id: shipment.id},
@@ -309,7 +300,6 @@
             </tr>
           <% end %>
         </table>
-
 
         <% @order.fulfillers.each do |aff| %>
           <%= link_to "Create #{aff.code} shipment", new_admin_store_shipment_path(order_id: @order.id, fulfiller_id: aff.id), class: 'btn btn-outline-secondary btn-sm float-end' %>
@@ -354,6 +344,8 @@
   </div>
 </div>
 
+
+<%= render "admin/shared/extra_properties", object: @order %>
 
 <div class="card mb-4">
 <div class="card-header">History</div>
