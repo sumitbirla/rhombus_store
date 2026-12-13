@@ -1,0 +1,31 @@
+<h2><i class="fa fa-gear"></i> eCommerce settings</h2>
+<hr>
+
+<% if @groups.empty? %>
+  <p class="text-body-secondary">You don't have access to any eCommerce settings.</p>
+<% end %>
+
+<div class="row g-4">
+  <% @groups.each do |title, icon, items| %>
+    <div class="col-md-6 col-xxl-4">
+      <div class="card h-100">
+        <div class="card-header"><i class="fa <%= icon %> text-body-secondary me-1"></i> <%= title %></div>
+        <div class="list-group list-group-flush">
+          <% items.each do |label, route, _resource, description| %>
+            <div class="list-group-item list-group-item-action position-relative">
+              <%= link_to label, send(*Array(route)), class: "fw-semibold stretched-link" %>
+              <div class="small text-body-secondary"><%= description %></div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>
+
+<% content_for :title, "eCommerce settings" %>
+
+<% content_for :breadcrumbs do %>
+  <li><a href="#">eCommerce</a></li>
+  <li class="active">Settings</li>
+<% end %>

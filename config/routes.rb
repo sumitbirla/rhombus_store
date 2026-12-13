@@ -88,6 +88,7 @@ Rails.application.routes.draw do
     # Store Routes
     namespace :store do
 
+      get 'settings' => 'settings#index'
       get 'reports/product_sales_by_sku'
       get 'reports/product_sales_by_affiliate'
       get 'reports/product_sales_by_user'

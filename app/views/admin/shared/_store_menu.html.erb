@@ -14,27 +14,7 @@
       <span class="fa arrow"></span>
     </a>
     <ul class="nav nav-second-level">
-      <% if current_user.has_permission?('AutoShipItem', 'index') %>
-        <li><%= link_to "Autoship", admin_store_auto_ship_items_path %></li>
-      <% end %>
-      <% if current_user.has_permission?('Brand', 'index') %>
-        <li><%= link_to "Brands", admin_store_brands_path %></li>
-      <% end %>
-      <% if current_user.has_permission?('Catalog', 'index') %>
-        <li><%= link_to "Catalogs", admin_store_catalogs_path %></li>
-      <% end %>
-      <% if current_user.has_permission?('Coupon', 'index') %>
-        <li><%= link_to "Coupons", admin_store_coupons_path %></li>
-      <% end %>
-      <% if current_user.has_permission?('LabelSheet', 'index') %>
-        <li><%= link_to "Custom Labels", admin_store_label_sheets_path %></li>
-      <% end %>
-      <% if current_user.has_permission?('DailyDeal', 'index') %>
-        <li><%= link_to "Daily Deals", admin_store_daily_deals_path %></li>
-      <% end %>
-      <% if current_user.has_permission?('InvoiceImage', 'index') %>
-        <li><%= link_to "Invoice Images", admin_store_invoice_images_path %></li>
-      <% end %>
+      <%# Day-to-day screens. Set-up screens are on the Settings page (Admin::Store::SettingsController::GROUPS). %>
       <% if current_user.has_permission?('Order', 'index') %>
         <li>
           <%= link_to admin_store_orders_path(status: :awaiting_shipment) do %>
@@ -44,18 +24,6 @@
             <% end %>
           <% end %>
         </li>
-      <% end %>
-      <% if current_user.has_permission?('Product', 'index') %>
-        <li><%= link_to "Products", admin_store_products_path(status: :active) %></li>
-      <% end %>
-      <% if current_user.has_permission?('Store Reports', 'index') %>
-        <li><%= link_to "Reports", admin_store_reports_path %></li>
-      <% end %>
-      <% if current_user.has_permission?('ShippingOption', 'index') %>
-        <li><%= link_to "Shipping Options", admin_store_shipping_options_path %></li>
-      <% end %>
-      <% if current_user.has_permission?('ProductShippingRate', 'index') %>
-        <li><%= link_to "Shipping Rates", admin_store_product_shipping_rates_path %></li>
       <% end %>
       <% if current_user.has_permission?('Shipment', 'index') %>
         <li>
@@ -67,14 +35,32 @@
           <% end %>
         </li>
       <% end %>
-      <% if current_user.has_permission?('TaxRate', 'index') %>
-        <li><%= link_to "Tax Rates", admin_store_tax_rates_path %></li>
+      <% if current_user.has_permission?('Product', 'index') %>
+        <li><%= link_to "Products", admin_store_products_path(status: :active) %></li>
       <% end %>
-      <% if current_user.has_permission?('Upc', 'index') %>
-        <li><%= link_to "UPC Codes", admin_store_upc_index_path(allocated: 1) %></li>
+      <% if current_user.has_permission?('AutoShipItem', 'index') %>
+        <li><%= link_to "Autoship", admin_store_auto_ship_items_path %></li>
+      <% end %>
+      <% if current_user.has_permission?('Coupon', 'index') %>
+        <li><%= link_to "Coupons", admin_store_coupons_path %></li>
+      <% end %>
+      <% if current_user.has_permission?('DailyDeal', 'index') %>
+        <li><%= link_to "Daily Deals", admin_store_daily_deals_path %></li>
       <% end %>
       <% if current_user.has_permission?('VoucherGroup', 'index') %>
         <li><%= link_to "Vouchers", admin_store_voucher_groups_path %></li>
+      <% end %>
+      <% if current_user.has_permission?('Store Reports', 'index') %>
+        <li><%= link_to "Reports", admin_store_reports_path %></li>
+      <% end %>
+      <% if Admin::Store::SettingsController.visible_groups(current_user).any? %>
+        <%# The sidebar script highlights links by URL; settings screens live at their own URLs, so mark this one here. %>
+        <% on_settings = controller_path.start_with?("admin/store/") && Admin::Store::SettingsController::CONTROLLERS.include?(controller_name) %>
+        <li>
+          <%= link_to admin_store_settings_path, class: ("current" if on_settings), "aria-current": ("page" if on_settings) do %>
+            <i class="fa-solid fa-gear fa-fw"></i> Settings
+          <% end %>
+        </li>
       <% end %>
     </ul>
   </li>
