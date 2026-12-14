@@ -1,72 +1,136 @@
-<h2><%= @daily_deal.short_tag_line %></h2>
+<% d = @daily_deal %>
+<h2><i class="fa-regular fa-star"></i> <%= d.persisted? ? d.short_tag_line_was : "New daily deal" %></h2>
 
-<% unless @daily_deal.id.nil? %>
+<% if d.persisted? %>
   <ul class="nav nav-tabs mb-3">
     <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Summary</a></li>
-    <li class="nav-item"><%= link_to "Pictures", pictures_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
-    <li class="nav-item"><%= link_to "Categories", categories_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
-    <li class="nav-item"><%= link_to "Coupons", coupons_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
-    <li class="nav-item"><%= link_to "Deal Items", items_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
-    <li class="nav-item"><%= link_to "Locations", locations_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
-    <li class="nav-item"><%= link_to "External Coupons", external_coupons_admin_store_daily_deal_path(@daily_deal), class: "nav-link" %></li>
+    <li class="nav-item"><%= link_to "Pictures", pictures_admin_store_daily_deal_path(d), class: "nav-link" %></li>
+    <li class="nav-item"><%= link_to "Categories", categories_admin_store_daily_deal_path(d), class: "nav-link" %></li>
+    <li class="nav-item"><%= link_to "Coupons", coupons_admin_store_daily_deal_path(d), class: "nav-link" %></li>
+    <li class="nav-item"><%= link_to "Deal Items", items_admin_store_daily_deal_path(d), class: "nav-link" %></li>
+    <li class="nav-item"><%= link_to "Locations", locations_admin_store_daily_deal_path(d), class: "nav-link" %></li>
+    <li class="nav-item"><%= link_to "External Coupons", external_coupons_admin_store_daily_deal_path(d), class: "nav-link" %></li>
   </ul>
+<% else %>
+  <hr/>
 <% end %>
 
-
-<%= render 'admin/shared/error_messages', object: @daily_deal %>
-
-<%= simple_form_for [:admin, :store, @daily_deal] do |f| %>
+<%= simple_form_for [:admin, :store, d], admin_layout: :vertical, html: { class: "admin-edit admin-edit-narrow" } do |f| %>
+  <%= render 'admin/shared/error_messages', object: f.object %>
   <%= f.input :facebook_posts, as: :hidden %>
   <%= f.input :facebook_clicks, as: :hidden %>
 
-  <%= f.input :deal_type, as: :select, collection: ['product', 'voucher', 'coupon code'] %>
-  <%= f.input :slug %>
-  <%= f.input :short_tag_line %>
-  <%= f.input :title, as: :text, input_html: {rows: 2} %>
-  <%= f.input :theme, as: :select, collection: ['default'] %>
-  <%= f.input :active %>
-  <%= f.input :affiliate_id, collection: Cache.affiliate_list('marketing-partners') %>
-  <%= f.input :affiliate_remittance %>
-  <%= f.input :affiliate_paid %>
-  <%= f.input :start_time, as: :datetimepicker %>
-  <%= f.input :end_time, as: :datetimepicker %>
-  <%= f.input :voucher_expiration, as: :datetimepicker %>
-  <%= f.input :original_price %>
-  <%= f.input :deal_price %>
-  <%= f.input :shipping_cost %>
-  <%= f.input :max_sales %>
-  <%= f.input :max_per_user %>
-  <%= f.input :number_sold %>
-  <%= f.input :countdown_mode %>
-  <%= f.input :sales_before_showing_count %>
-  <%= f.input :allow_photo_upload %>
-  <%= f.input :featured %>
-  <%= f.input :fb_discount, label: "Facebook Discount" %>
-  <%= ckeditor_input(@daily_deal, "description") %>
-  <%= f.input :conditions, as: :text, input_html: {rows: 6} %>
-  <%= f.input :redemption_instructions, as: :text, input_html: {rows: 6} %>
-  <%= f.input :order_specifications, as: :text, input_html: {rows: 6} %>
-
-  <div>
-    <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+  <div class="card mb-4">
+    <div class="card-header">Deal</div>
+    <div class="card-body row g-3">
+      <%= f.input :deal_type, as: :select, collection: ['product', 'voucher', 'coupon code'],
+                  wrapper_html: { class: "col-sm-4 mb-0" } %>
+      <%= f.input :slug, input_html: { class: "admin-mono", autocomplete: "off" }, wrapper_html: { class: "col-sm-8 mb-0" } %>
+      <%= f.input :short_tag_line, wrapper_html: { class: "col-12 mb-0" } %>
+      <%= f.input :title, as: :text, input_html: { rows: 2 }, wrapper_html: { class: "col-12 mb-0" } %>
+      <%= f.input :theme, as: :select, collection: ['default'], include_blank: false, wrapper_html: { class: "col-sm-4 mb-0" } %>
+      <div class="col-sm-8 d-flex flex-wrap align-items-end gap-4 pb-2">
+        <% [[:active, "Active"], [:featured, "Featured"]].each do |attr, label| %>
+          <div class="form-check mb-0">
+            <%= f.check_box attr, class: "form-check-input" %>
+            <%= f.label attr, label, class: "form-check-label" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
   </div>
 
+  <div class="card mb-4">
+    <div class="card-header">Schedule</div>
+    <div class="card-body row g-3">
+      <%= f.input :start_time, label: "Starts", as: :datetimepicker, wrapper_html: { class: "col-sm-6 col-lg-4 mb-0" } %>
+      <%= f.input :end_time, label: "Ends", as: :datetimepicker, wrapper_html: { class: "col-sm-6 col-lg-4 mb-0" } %>
+      <%= f.input :voucher_expiration, label: "Vouchers expire", as: :datetimepicker, wrapper_html: { class: "col-sm-6 col-lg-4 mb-0" } %>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header">Pricing</div>
+    <div class="card-body row g-3">
+      <% [[:original_price, "Value"], [:deal_price, "Deal price"], [:shipping_cost, "Shipping"], [:fb_discount, "Facebook discount"]].each do |attr, label| %>
+        <%= f.input attr, label: label, wrapper_html: { class: "col-sm-6 col-lg-3 mb-0" } do %>
+          <div class="input-group">
+            <span class="input-group-text">$</span>
+            <%= f.number_field attr, step: "0.01", min: 0,
+                               value: (format("%.2f", d.send(attr)) if d.send(attr)),
+                               class: "form-control text-end#{' is-invalid' if d.errors[attr].any?}" %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header">Sales</div>
+    <div class="card-body row g-3">
+      <% [[:max_sales, "Max sales"], [:max_per_user, "Max per customer"], [:number_sold, "Number sold"], [:sales_before_showing_count, "Sales before showing count"]].each do |attr, label| %>
+        <%= f.input attr, label: label, wrapper_html: { class: "col-sm-6 col-lg-3 mb-0" } do %>
+          <%= f.number_field attr, min: 0, class: "form-control text-end#{' is-invalid' if d.errors[attr].any?}" %>
+        <% end %>
+      <% end %>
+      <div class="col-12 d-flex flex-wrap gap-4">
+        <% [[:countdown_mode, "Countdown mode"], [:allow_photo_upload, "Allow photo upload"]].each do |attr, label| %>
+          <div class="form-check mb-0">
+            <%= f.check_box attr, class: "form-check-input" %>
+            <%= f.label attr, label, class: "form-check-label" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header">Affiliate</div>
+    <div class="card-body row g-3">
+      <%= f.input :affiliate_id, label: "Affiliate", collection: Cache.affiliate_list('marketing-partners'), wrapper_html: { class: "col-sm-6 mb-0" } %>
+      <%= f.input :affiliate_remittance, label: "Remittance", wrapper_html: { class: "col-sm-3 mb-0" } do %>
+        <div class="input-group">
+          <span class="input-group-text">$</span>
+          <%= f.number_field :affiliate_remittance, step: "0.01", min: 0,
+                             value: (format("%.2f", d.affiliate_remittance) if d.affiliate_remittance),
+                             class: "form-control text-end#{' is-invalid' if d.errors[:affiliate_remittance].any?}" %>
+        </div>
+      <% end %>
+      <div class="col-sm-3 d-flex align-items-end pb-2">
+        <div class="form-check mb-0">
+          <%= f.check_box :affiliate_paid, class: "form-check-input" %>
+          <%= f.label :affiliate_paid, "Paid", class: "form-check-label" %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header">Copy</div>
+    <div class="card-body">
+      <%= ckeditor_input(d, "description", layout: :vertical) %>
+      <%= f.input :conditions, as: :text, input_html: { rows: 4 } %>
+      <%= f.input :redemption_instructions, as: :text, input_html: { rows: 4 } %>
+      <%= f.input :order_specifications, as: :text, input_html: { rows: 4 }, wrapper_html: { class: "mb-0" } %>
+    </div>
+  </div>
+
+  <div class="d-flex align-items-center gap-3">
+    <%= button_tag d.persisted? ? "Save changes" : "Create deal", class: "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Saving…"} %>
+    <%= link_to "Cancel", (d.persisted? ? admin_store_daily_deal_path(d) : admin_store_daily_deals_path), class: "btn btn-link text-body-secondary" %>
+  </div>
 <% end %>
 
 
-<% content_for :title do %>
-  Daily Deals: <%= @daily_deal.short_tag_line %>
-<% end %>
-
-
+<% content_for :title, d.persisted? ? "Daily Deals: #{d.short_tag_line_was}" : "Daily Deals: New daily deal" %>
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">eCommerce</a></li>
   <li><%= link_to "Daily Deals", admin_store_daily_deals_path %></li>
-  <% if @daily_deal.persisted? %>
-    <li><%= link_to @daily_deal.short_tag_line, admin_store_daily_deal_path(@daily_deal) %></li>
-    <li class="active">edit</li>
+  <% if d.persisted? %>
+    <li><%= link_to d.short_tag_line_was, admin_store_daily_deal_path(d) %></li>
+    <li class="active">Edit</li>
   <% else %>
-    <li class="active"><%= @daily_deal.short_tag_line %></li>
+    <li class="active">New</li>
   <% end %>
 <% end %>
