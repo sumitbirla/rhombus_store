@@ -10,7 +10,7 @@ class Admin::Store::ProductShippingRatesController < Admin::BaseController
   end
 
   def new
-    @product_shipping_rate = ProductShippingRate.new
+    @product_shipping_rate = ProductShippingRate.new(product_id: params[:product_id], destination_country_code: "US", ship_method: "Standard")
     render 'edit'
   end
 
@@ -18,7 +18,7 @@ class Admin::Store::ProductShippingRatesController < Admin::BaseController
     @product_shipping_rate = ProductShippingRate.new(product_shipping_rate_params)
 
     if @product_shipping_rate.save
-      redirect_to action: 'index', notice: 'Shipping Option was successfully created.'
+      redirect_to({ action: 'index' }, notice: 'Shipping rate was created.')
     else
       render 'edit'
     end
@@ -36,7 +36,7 @@ class Admin::Store::ProductShippingRatesController < Admin::BaseController
     @product_shipping_rate = ProductShippingRate.find(params[:id])
 
     if @product_shipping_rate.update(product_shipping_rate_params)
-      redirect_to action: 'index', notice: 'Shipping Option was successfully updated.'
+      redirect_to({ action: 'index' }, notice: 'Shipping rate was updated.')
     else
       render 'edit'
     end
@@ -45,7 +45,7 @@ class Admin::Store::ProductShippingRatesController < Admin::BaseController
   def destroy
     @product_shipping_rate = ProductShippingRate.find(params[:id])
     @product_shipping_rate.destroy
-    redirect_to action: 'index', notice: 'Shipping Option has been deleted.'
+    redirect_to({ action: 'index' }, notice: 'Shipping rate was deleted.')
   end
 
 

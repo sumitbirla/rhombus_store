@@ -1,36 +1,59 @@
-<h2>Code <%= @product_shipping_rate.code %></h2>
+<% r = @product_shipping_rate %>
+<h2><i class="fa fa-shipping-fast"></i> <%= r.persisted? ? "Edit shipping rate" : "New shipping rate" %></h2>
 <hr/>
 
-<%= simple_form_for [:admin, :store, @product_shipping_rate] do |f| %>
-
+<%= simple_form_for [:admin, :store, r], admin_layout: :vertical, html: { class: "admin-edit admin-edit-narrow" } do |f| %>
   <%= render 'admin/shared/error_messages', object: f.object %>
 
-  <%= f.input :code %>
-  <%= f.input :destination_country_code %>
-  <%= f.input :ship_method %>
-  <%= f.input :first_item %>
-  <%= f.input :second_item %>
-  <%= f.input :additional_items %>
-
-  <hr>
-  <div>
-    <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+  <div class="card mb-4">
+    <div class="card-header">Applies to</div>
+    <div class="card-body row g-3">
+      <%= f.input :product_id, label: "Product ID", required: true, wrapper_html: { class: "col-sm-4 mb-0" } do %>
+        <%= f.number_field :product_id, min: 1, class: "form-control#{' is-invalid' if r.errors[:product_id].any?}" %>
+      <% end %>
+      <div class="col-sm-8 d-flex align-items-end pb-2">
+        <% if r.product %>
+          <span class="small"><%= link_to r.product.full_name, admin_store_product_path(r.product), target: "_blank" %>
+            <span class="admin-mono text-body-secondary"><%= r.product.item_number %></span></span>
+        <% elsif r.product_id.present? %>
+          <span class="small text-danger">No product with ID <%= r.product_id %></span>
+        <% end %>
+      </div>
+      <%= f.input :destination_country_code, label: "Destination", wrapper_html: { class: "col-sm-6 mb-0" } %>
+      <%= f.input :ship_method, wrapper_html: { class: "col-sm-6 mb-0" } %>
+      <%= f.input :code, label: "Shipping code", required: false,
+                  input_html: { class: "admin-mono", maxlength: 16, autocomplete: "off" },
+                  wrapper_html: { class: "col-sm-6 mb-0" } %>
+    </div>
   </div>
 
+  <div class="card mb-4">
+    <div class="card-header">Cost</div>
+    <div class="card-body row g-3">
+      <% [[:first_item, "First item"], [:second_item, "Second item"], [:additional_items, "Each additional item"]].each do |attr, label| %>
+        <%= f.input attr, label: label, required: true, wrapper_html: { class: "col-sm-4 mb-0" } do %>
+          <div class="input-group">
+            <span class="input-group-text">$</span>
+            <%= f.number_field attr, step: "0.01", min: 0,
+                               value: (format("%.2f", r.send(attr)) if r.send(attr)),
+                               class: "form-control text-end#{' is-invalid' if r.errors[attr].any?}" %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="d-flex align-items-center gap-3">
+    <%= button_tag r.persisted? ? "Save changes" : "Create rate", class: "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Saving…"} %>
+    <%= link_to "Cancel", admin_store_product_shipping_rates_path, class: "btn btn-link text-body-secondary" %>
+  </div>
 <% end %>
 
 
-
-<%= content_for :title do %>
-  Shipping Rates: <%= @product_shipping_rate.code %>
-<% end %>
-
-
-
-
+<% content_for :title, r.persisted? ? "Shipping Rates: Edit" : "Shipping Rates: New" %>
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">eCommerce</a></li>
   <li><%= link_to "Shipping Rates", admin_store_product_shipping_rates_path %></li>
-  <li class="active">Code <%= @product_shipping_rate.code %></li>
+  <li class="active"><%= r.persisted? ? "Edit" : "New" %></li>
 <% end %>
