@@ -1,7 +1,8 @@
 class Admin::Store::LabelAreasController < Admin::BaseController
 
   def new
-    @label_area = LabelArea.new label_sheet_id: params[:label_sheet_id], name: 'Area #'
+    sheet = LabelSheet.find(params[:label_sheet_id])
+    @label_area = sheet.areas.build name: "Area ##{sheet.areas.count + 1}", left: 0, top: 0, width: sheet.width, height: sheet.height
     render 'edit'
   end
 
@@ -9,7 +10,7 @@ class Admin::Store::LabelAreasController < Admin::BaseController
     @label_area = LabelArea.new(label_area_params)
 
     if @label_area.save
-      redirect_to edit_admin_store_label_sheet_path(@label_area.label_sheet)
+      redirect_to edit_admin_store_label_sheet_path(@label_area.label_sheet), notice: "Area #{@label_area.name} was added."
     else
       render 'edit'
     end
@@ -23,7 +24,8 @@ class Admin::Store::LabelAreasController < Admin::BaseController
     @label_area = LabelArea.find(params[:id])
 
     if @label_area.update(label_area_params)
-      redirect_to edit_admin_store_label_sheet_path(@label_area.label_sheet)
+      redirect_to @label_area.label_sheet ? edit_admin_store_label_sheet_path(@label_area.label_sheet) : admin_store_label_sheets_path,
+                  notice: "Area #{@label_area.name} was updated."
     else
       render 'edit'
     end

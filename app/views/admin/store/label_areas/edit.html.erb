@@ -1,33 +1,91 @@
-<h2><%= @label_area.name %></h2>
+<% a = @label_area
+   sheet = a.label_sheet %>
+<h2><i class="fa-regular fa-square"></i> <%= a.persisted? ? a.name_was : "New area" %>
+  <% if sheet %><span class="fs-5 text-body-secondary fw-normal">on <%= sheet.name %></span><% end %></h2>
 <hr/>
 
-<%= simple_form_for [:admin, :store, @label_area] do |f| %>
-  <%= render 'admin/shared/error_messages', object: f.object %>
-
-  <%= f.input :label_sheet_id, as: :hidden %>
-
-  <%= f.input :name %>
-  <%= f.input :top %>
-  <%= f.input :left %>
-  <%= f.input :width %>
-  <%= f.input :height %>
-
-  <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
-
+<% if sheet.nil? %>
+  <div class="alert alert-warning">This area's label sheet no longer exists.</div>
 <% end %>
 
+<div class="row g-4">
+  <div class="col-lg-6 col-xl-5">
+    <%= simple_form_for [:admin, :store, a], admin_layout: :vertical, html: { class: "admin-edit", id: "label-area-form" } do |f| %>
+      <%= render 'admin/shared/error_messages', object: f.object %>
+      <%= f.input :label_sheet_id, as: :hidden %>
 
-<% content_for :title do
-  "Label Area"
-end %>
+      <div class="card mb-4">
+        <div class="card-header">Area <% if sheet %><span class="small text-body-secondary fw-normal">— in inches, from the sheet's top-left corner</span><% end %></div>
+        <div class="card-body row g-3">
+          <%= f.input :name, input_html: { autocomplete: "off" }, wrapper_html: { class: "col-12 mb-0" } %>
+          <% [[:left, "From left"], [:top, "From top"], [:width, "Width"], [:height, "Height"]].each do |attr, label| %>
+            <%= f.input attr, label: label, required: true, wrapper_html: { class: "col-6 mb-0" } do %>
+              <div class="input-group">
+                <%= f.number_field attr, step: "0.001", min: 0, data: { area: attr },
+                                   value: (format("%g", a.send(attr)) if a.send(attr)),
+                                   class: "form-control text-end#{' is-invalid' if a.errors[attr].any?}" %>
+                <span class="input-group-text">in</span>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-3">
+        <%= button_tag a.persisted? ? "Save changes" : "Add area", class: "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Saving…"} %>
+        <%= link_to "Cancel", (sheet ? edit_admin_store_label_sheet_path(sheet) : admin_store_label_sheets_path), class: "btn btn-link text-body-secondary" %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if sheet %>
+    <% scale = 50.0 %>
+    <div class="col-lg-6 col-xl-7">
+      <div class="card mb-4">
+        <div class="card-header">Preview <span class="small text-body-secondary fw-normal">— <%= sheet.name %>, <%= format("%g", sheet.width) %>&quot; × <%= format("%g", sheet.height) %>&quot;</span></div>
+        <div class="card-body">
+          <canvas id="area-preview" class="label-diagram border bg-white mw-100"
+                  width="<%= (sheet.width * scale).to_i %>" height="<%= (sheet.height * scale).to_i %>"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <script type="text/javascript">
+      (function() {
+        var scale = <%= scale %>;
+        var others = <%= raw sheet.areas.reject { |o| o.new_record? || o.id == a.id }.map { |o| { name: o.name.to_s, left: o.left.to_f, top: o.top.to_f, width: o.width.to_f, height: o.height.to_f } }.to_json %>;
+        var canvas = document.getElementById('area-preview');
+        var ctx = canvas.getContext('2d');
+        var form = document.getElementById('label-area-form');
+        function val(name) { return parseFloat(form.querySelector('[data-area="' + name + '"]').value) || 0; }
+        function box(r, fill, stroke) {
+          ctx.fillStyle = fill;
+          ctx.fillRect(r.left * scale, r.top * scale, r.width * scale, r.height * scale);
+          if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.strokeRect(r.left * scale, r.top * scale, r.width * scale, r.height * scale); }
+          ctx.fillStyle = "rgb(0,0,0)";
+          ctx.fillText(r.name, (r.left + r.width / 2) * scale, (r.top + r.height / 2) * scale);
+        }
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          others.forEach(function(o) { box(o, "rgba(108,117,125,0.35)"); });
+          box({ name: form.querySelector('[name="label_area[name]"]').value, left: val('left'), top: val('top'), width: val('width'), height: val('height') },
+              "rgba(255,0,0,0.5)", "rgb(200,0,0)");
+        }
+        form.addEventListener('input', draw);
+        draw();
+      })();
+    </script>
+  <% end %>
+</div>
 
 
-
-
+<% content_for :title, a.persisted? ? "Label Area: #{a.name_was}" : "Label Area: New" %>
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">eCommerce</a></li>
   <li><%= link_to "Label Sheets", admin_store_label_sheets_path %></li>
-  <li><%= link_to @label_area.label_sheet.name, edit_admin_store_label_sheet_path(@label_area.label_sheet) %></li>
-  <li class="active">Areas</li>
+  <% if sheet %><li><%= link_to sheet.name, edit_admin_store_label_sheet_path(sheet) %></li><% end %>
+  <li class="active"><%= a.persisted? ? a.name_was : "New area" %></li>
 <% end %>
