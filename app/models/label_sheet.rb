@@ -16,6 +16,8 @@ class LabelSheet < ActiveRecord::Base
   has_many :areas, class_name: 'LabelArea'
 
   validates_presence_of :name, :width, :height, :dpi
+  validates_numericality_of :width, :height, greater_than: 0, allow_nil: true
+  validates_numericality_of :dpi, only_integer: true, greater_than: 0, allow_nil: true
 
   def to_s
     name

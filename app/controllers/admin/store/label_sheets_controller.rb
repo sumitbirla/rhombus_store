@@ -5,7 +5,7 @@ class Admin::Store::LabelSheetsController < Admin::BaseController
   end
 
   def new
-    @label_sheet = LabelSheet.new name: 'New sheet name'
+    @label_sheet = LabelSheet.new dpi: 600
     render 'edit'
   end
 
@@ -13,7 +13,7 @@ class Admin::Store::LabelSheetsController < Admin::BaseController
     @label_sheet = LabelSheet.new(label_sheet_params)
 
     if @label_sheet.save
-      redirect_to action: 'index', notice: 'Label Sheet was successfully created.'
+      redirect_to({ action: 'edit', id: @label_sheet.id }, notice: 'Label sheet was created. Add its areas below.')
     else
       render 'edit'
     end
@@ -27,7 +27,7 @@ class Admin::Store::LabelSheetsController < Admin::BaseController
     @label_sheet = LabelSheet.find(params[:id])
 
     if @label_sheet.update(label_sheet_params)
-      redirect_to action: 'index', notice: 'Label Sheet was successfully created.'
+      redirect_to({ action: 'edit', id: @label_sheet.id }, notice: 'Label sheet was updated.')
     else
       render 'edit'
     end
@@ -36,7 +36,7 @@ class Admin::Store::LabelSheetsController < Admin::BaseController
   def destroy
     @label_sheet = LabelSheet.find(params[:id])
     @label_sheet.destroy
-    redirect_to action: 'index', notice: 'Label Sheet has been deleted.'
+    redirect_to({ action: 'index' }, notice: 'Label sheet was deleted.')
   end
 
 

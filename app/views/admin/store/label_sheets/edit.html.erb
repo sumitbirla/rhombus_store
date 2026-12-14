@@ -1,99 +1,111 @@
-<h2><%= @label_sheet.name %></h2>
+<% s = @label_sheet %>
+<h2><i class="fa-regular fa-note-sticky"></i> <%= s.persisted? ? s.name_was : "New label sheet" %></h2>
 <hr/>
 
-<div class="row">
-<div class="col-md-5">
-  <h3>Sheet Summary</h3>
-  <%= simple_form_for [:admin, :store, @label_sheet] do |f| %>
-    <%= render 'admin/shared/error_messages', object: f.object %>
+<div class="row g-4">
+  <div class="<%= s.persisted? ? 'col-lg-5' : 'col-lg-7 col-xl-6' %>">
+    <%= simple_form_for [:admin, :store, s], admin_layout: :vertical, html: { class: "admin-edit" } do |f| %>
+      <%= render 'admin/shared/error_messages', object: f.object %>
 
-    <%= f.input :name %>
-    <%= f.input :width %>
-    <%= f.input :height %>
-    <%= f.input :dpi %>
+      <div class="card mb-4">
+        <div class="card-header">Sheet</div>
+        <div class="card-body row g-3">
+          <%= f.input :name, input_html: { placeholder: "e.g. Kiaro 4x6", autocomplete: "off" }, wrapper_html: { class: "col-12 mb-0" } %>
+          <% [[:width, "Width", "in", "0.001"], [:height, "Height", "in", "0.001"], [:dpi, "Resolution", "dpi", "1"]].each do |attr, label, unit, step| %>
+            <%= f.input attr, label: label, required: true, wrapper_html: { class: (s.persisted? ? "col-6 col-xxl-4 mb-0" : "col-sm-4 mb-0") } do %>
+              <div class="input-group">
+                <%= f.number_field attr, step: step, min: 0,
+                                   value: (attr == :dpi ? s.dpi : (format("%g", s.send(attr)) if s.send(attr))),
+                                   class: "form-control text-end#{' is-invalid' if s.errors[attr].any?}" %>
+                <span class="input-group-text"><%= unit %></span>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
 
-    <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+      <div class="d-flex align-items-center gap-3">
+        <%= button_tag s.persisted? ? "Save changes" : "Create sheet", class: "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Saving…"} %>
+        <%= link_to "Cancel", admin_store_label_sheets_path, class: "btn btn-link text-body-secondary" %>
+      </div>
+    <% end %>
+  </div>
 
+  <% if s.persisted? %>
+    <div class="col-lg-7">
+      <div class="card mb-4">
+        <div class="card-header d-flex align-items-center">
+          Areas
+          <%= link_to new_admin_store_label_area_path(label_sheet_id: s.id), class: "btn btn-sm btn-outline-secondary ms-auto" do %>
+            <i class="fa fa-plus"></i> New area
+          <% end %>
+        </div>
+        <% if s.areas.any? %>
+          <table class="table table-sm table-striped mb-0">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th class="text-end">From left, top</th>
+                <th class="text-end">Size</th>
+                <th class="actions">&nbsp;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% s.areas.each do |area| %>
+                <tr>
+                  <td><%= area.name %></td>
+                  <td class="text-end"><%= format("%g", area.left) %>&quot;, <%= format("%g", area.top) %>&quot;</td>
+                  <td class="text-end"><%= format("%g", area.width) %>&quot; × <%= format("%g", area.height) %>&quot;</td>
+                  <td class="actions text-end">
+                    <%= row_icon_link :edit, edit_admin_store_label_area_path(area) %>
+                    <%= row_icon_link :delete,
+                                {controller: 'label_areas', action: "destroy", id: area.id},
+                                method: :delete,
+                                data: {confirm: "Delete area #{area.name}?"} %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% else %>
+          <div class="card-body text-body-secondary small">No areas yet.</div>
+        <% end %>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-header">Diagram <span class="small text-body-secondary fw-normal">— <%= format("%g", s.width_was) %>&quot; × <%= format("%g", s.height_was) %>&quot;</span></div>
+        <div class="card-body">
+          <% scale = 50.0 %>
+          <canvas id="canvas" class="label-diagram border bg-white mw-100" width="<%= (s.width_was * scale).to_i %>" height="<%= (s.height_was * scale).to_i %>"></canvas>
+        </div>
+      </div>
+
+      <script type="text/javascript">
+        (function() {
+          var context = document.getElementById('canvas').getContext('2d');
+          context.textAlign = "center";
+          context.textBaseline = "middle";
+          <% s.areas.each do |area|
+            top = (area.top * scale).to_i
+            left = (area.left * scale).to_i
+            width = (area.width * scale).to_i
+            height = (area.height * scale).to_i %>
+          context.fillStyle = "rgba(255,0,0,0.5)";
+          context.fillRect(<%= left %>, <%= top %>, <%= width %>, <%= height %>);
+          context.fillStyle = "rgb(0,0,0)";
+          context.fillText(<%= raw area.name.to_s.to_json %>, <%= left + width/2 %>, <%= top + height/2 %>);
+          <% end %>
+        })();
+      </script>
+    </div>
   <% end %>
 </div>
 
-<% unless @label_sheet.id.nil? %>
-  <div class="col-md-6">
-    <h3>
-      <%= link_to "new area", new_admin_store_label_area_path(label_sheet_id: @label_sheet.id), class: 'btn btn-sm btn-outline-secondary float-end' %>
-      Sheet Areas
-    </h3>
-    <table class="table table-sm table-striped">
-      <tr>
-        <th>Name</th>
-        <th>Origin</th>
-        <th>Dimensions</th>
-        <th>&nbsp;</th>
-      </tr>
-      <% @label_sheet.areas.each do |area| %>
-        <tr>
-          <td><%= area.name %></td>
-          <td>(<%= area.left %>&quot;, <%= area.top %>&quot;)</td>
-          <td><%= area.width %>&quot; x <%= area.height %>&quot;</td>
-          <td class="actions">
-            <%= row_icon_link :edit, edit_admin_store_label_area_path(area) %>
-            <%= row_icon_link :delete,
-                        {controller: 'label_areas', action: "destroy", id: area.id},
-                        method: :delete,
-                        data: {confirm: "Are you sure?"} %>
-          </td>
-      <% end %>
-    </table>
-  </div>
 
-<% end %>
-</div>
-
-<% unless @label_sheet.id.nil? %>
-  <div class="mt-3">
-    <hr/>
-    <h3>Sheet Diagram</h3>
-
-    <% scale = 50.0 %>
-    <canvas id="canvas" class="label-diagram border bg-white mw-100" width="<%= (@label_sheet.width * scale).to_i %>" height="<%= (@label_sheet.height * scale).to_i %>">
-
-    </canvas>
-
-    <script type="text/javascript">
-        var canvas = document.getElementById('canvas');
-        var context = canvas.getContext('2d');
-        context.textAlign = "center";
-        context.textBaseline = "middle";
-
-        <% @label_sheet.areas.each do |area|
-        top = (area.top * scale).to_i
-        left = (area.left * scale).to_i
-        width = (area.width * scale).to_i
-        height = (area.height * scale).to_i
-        %>
-
-        context.fillStyle = "rgba(255,0,0,0.5)";
-        context.fillRect(<%= left %>, <%= top %>, <%= width %>, <%= height %>);
-        context.fillStyle = "rgb(0,0,0)";
-        context.fillText(<%= raw area.name.to_s.to_json %>, <%= left + width/2 %>, <%= top + height/2 %>);
-
-        <% end %>
-    </script>
-  </div>
-
-<% end %>
-
-
-<% content_for :title do
-  "Label Sheets"
-end %>
-
-
-
-
+<% content_for :title, s.persisted? ? "Label Sheets: #{s.name_was}" : "Label Sheets: New" %>
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">eCommerce</a></li>
   <li><%= link_to "Label Sheets", admin_store_label_sheets_path %></li>
-  <li class="active"><%= @label_sheet.name %></li>
+  <li class="active"><%= s.persisted? ? s.name_was : "New" %></li>
 <% end %>
